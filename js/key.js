@@ -10,6 +10,7 @@ export function bigKey(onPick) {
   const step = 74, x0 = 262, W = x0 + 12 * step + 60, top = 40, base = 190;
   const svg = s('svg', { class: 'bigkey', viewBox: `0 0 ${W} 260`, role: 'group', 'aria-label': 'The twelve modules as cuts on a key' });
   const blade = s('path', { class: 'bk-blade' });
+  svg.append(s('defs', {}, s('linearGradient', { id: 'steel', gradientUnits: 'userSpaceOnUse', x1: 0, y1: 20, x2: 0, y2: 240 }, [[0, '#ffffff'], [0.35, '#eadbe0'], [0.52, '#fff'], [0.7, '#c5afb8'], [1, '#f6ecef']].map(([o, c]) => s('stop', { offset: o, 'stop-color': c })))));
   svg.append(s('path', { class: 'bk-blade', 'fill-rule': 'evenodd', d: 'M232 130a106 106 0 1 0-212 0 106 106 0 1 0 212 0zM88 130a22 22 0 1 0-44 0 22 22 0 1 0 44 0z' }), s('rect', { class: 'bk-blade', x: 212, y: 22, width: 26, height: 190, rx: 4 }), blade, s('path', { class: 'bk-groove', d: `M238 166H${W - 70}` }));
   const ghosts = [], labels = [];
   const f = 13;

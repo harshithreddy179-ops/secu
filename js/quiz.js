@@ -1,6 +1,7 @@
 import { h, clear, icon, say } from './dom.js';
 import { inline } from './markdown.js';
 import * as P from './progress.js';
+import { sparksAt } from './motion.js';
 
 const md = (tag, t, cls) => { const n = h(tag, { class: cls }); n.innerHTML = inline(t); return n; };
 
@@ -17,7 +18,7 @@ export function quizView(lesson, onAll) {
     };
     opts.forEach((b, i) => b.addEventListener('click', () => {
       if (q.options[i].right) {
-        P.setQuiz(key); reveal(); say('Right. ' + q.why);
+        P.setQuiz(key); reveal(); sparksAt(b, { at: 0.06, n: 34 }); say('Right. ' + q.why);
         if (lesson.quiz.every((_, n) => P.quizDone(`${lesson.id}:${n}`))) onAll?.();
       } else {
         b.classList.add('wrong'); b.disabled = true;

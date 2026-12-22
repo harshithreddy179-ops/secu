@@ -33,7 +33,7 @@ export default {
     const paint = () => {
       const b = q.ip.toString(2).padStart(32, '0');
       clear(bits, [0, 1, 2, 3].map(o => h('div', { class: 'octet' }, h('b', {}, toIp(q.ip).split('.')[o]), h('div', {}, [...b.slice(o * 8, o * 8 + 8)].map((c, j) => h('span', { class: (o * 8 + j < view ? 'net' : 'host') + (o * 8 + j === view ? ' cut' : '') }, c))))));
-      read.textContent = `/${view}: the brass bits name the network, the outlined bits number the hosts`; range.value = view;
+      read.textContent = `/${view}: the filled bits name the network, the outlined bits number the hosts`; range.value = view;
     };
     const next = () => {
       q = MAKE[ctx.i](); view = 24; paint();

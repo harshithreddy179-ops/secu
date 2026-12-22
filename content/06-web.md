@@ -119,7 +119,7 @@ Then add layers: a database account with few rights, error messages that show no
 :::
 
 :::try
-The lab shows the query while you type, with your text in brass and the part that became command in red. The last step is the repair.
+The lab shows the query while you type, with your text in blue and the part that became command in red. The last step is the repair.
 :::
 
 {{lab:sqli}}

@@ -20,7 +20,11 @@ Plain HTML, CSS and JS modules. No framework and no build. Lessons in `content/`
 `vercel.json` sets a strict CSP. `style-src 'self'` means **no `style=""` attributes in HTML**: set styles with classes or through the CSSOM. The XSS lab runs in `frames/xss.html` with `sandbox="allow-scripts"` and never `allow-same-origin`.
 
 ## Look
-Locks and keys. The first page is a working pin-tumbler lock. Brass yellow as the main field, near-black ink, white, and one red accent: red is the shear line. Light and dark themes. No hacker clichés (black with neon green, falling code, hoods). Body text 16–17 px, lines under 70 characters, 44 px touch targets, visible focus, reduced motion respected.
+Locks and keys. The first page is a working pin-tumbler lock. The owner asked for dark, rich colours and strong animation (December 2026), which replaced the first brass-yellow plan. The ground is near-black garnet. Each module owns a jewel colour, set by `data-m` in `css/site.css`: Linux emerald, Networking sapphire, Web ruby, Crypto amber, Systems amethyst, and so on. Coral red is only for the shear line and for things that are wrong; jade means right. Dark by default, with a light theme. No hacker clichés (black with neon green, falling code, hoods). 
+
+Motion: things open along the shear line (`js/motion.js`), sparks answer a right answer, and the lock opens onto a WebGL tunnel (`js/tunnel.js`). No fade-up on every section. All of it stops for reduced motion.
+
+Body text 16–17 px, lines under 70 characters, 44 px touch targets, visible focus, reduced motion respected.
 
 ## Lessons
 Idea, worked example, how to spot it, how to fix it, "try this", then 1–3 quiz questions with explanations. 350–700 words. The file format is in `README.md`.

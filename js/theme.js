@@ -2,6 +2,6 @@
 (function () {
   var t = null;
   try { t = localStorage.getItem('shearline-theme'); } catch (e) { /* storage blocked */ }
-  if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  if (t !== 'light') t = 'dark';
   document.documentElement.dataset.theme = t;
 })();
