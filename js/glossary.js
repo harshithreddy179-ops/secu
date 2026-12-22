@@ -115,5 +115,6 @@ export const TERMS = {
   'rop': "Return-oriented programming: building an attack from fragments of a program's own code instead of injected code.",
   'graphql': "A query language for APIs where the client asks one endpoint for exactly the fields it wants. Flexible, and easy to under-protect.",
   'prototype pollution': "A JavaScript attack that writes to the shared parent object through a key like __proto__, changing every object at once.",
+  'debugger': "A tool that runs a program while letting you pause it, step through instructions, and read or change memory and registers.",
   'xss': "Cross-site scripting. Getting your own script to run in someone else's view of a site.",
 };
