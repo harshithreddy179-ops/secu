@@ -1,6 +1,6 @@
 # Shearline
 
-A free course in cybersecurity that runs entirely in the browser: 55 short lessons, 12 labs and a mock bug bounty.
+A free course in cybersecurity that runs entirely in the browser: 83 short lessons, 18 labs and a mock bug bounty, from first steps to advanced attacks and the repairs that stop them.
 
 There is no backend, no account and no tracking. Progress stays in the reader's browser and can be exported as text.
 
@@ -32,7 +32,9 @@ They solve every lab with its official solution, check that wrong answers are re
 | `js/labs/*.js` | The labs. Each exports its steps, hints, solutions and answers |
 | `js/chaicart.js`, `js/bounty.js` | The mock bounty and its grading |
 | `js/markdown.js` | The small Markdown renderer. It escapes all HTML |
-| `js/lock.js`, `js/key.js` | The lock on the first page and the progress key |
+| `js/app.js` | The shell: the sidebar, routing, theme and search |
+| `js/lock.js`, `js/key.js` | The lock you pick on the first page, and the progress key |
+| `js/home.js`, `js/pages.js`, `js/parts.js` | The home page, the other pages, and the pieces they share |
 | `frames/xss.html` | The sealed frame for the XSS lab |
 | `vercel.json` | Security headers |
 | `CLAUDE.md` | The plan and the rules for this project |

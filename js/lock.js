@@ -143,7 +143,7 @@ export function lockBench() {
   // ---- the panel ----
   const tPins = h('dt'), nPins = h('dd', { class: 'big' }), nKeys = h('dd'), nOne = h('dd'), nLifts = h('dd'), text = h('p', { class: 'lk-say' }), out = h('output');
   const useKey = h('button', { type: 'button', class: 'btn', 'data-act': 'use-key', on: { click: turnKey } });
-  const range = h('input', { type: 'range', min: 1, max: 5, step: 1, 'data-act': 'loose', on: { input: () => { loose = +range.value; paint(); } } });
+  const range = h('input', { type: 'range', min: 1, max: 5, step: 1, 'data-act': 'loose', 'aria-label': 'How loose the lock is', on: { input: () => { loose = +range.value; paint(); } } });
   const seg = LOCKS.map(l => h('button', { type: 'button', 'data-act': 'lock-' + l.id, on: { click: () => choose(l) } }, l.name));
   const panel = h('div', { class: 'lk-panel' },
     h('dl', { class: 'stats' }, h('div', {}, tPins, nPins), h('div', {}, h('dt', {}, 'Keys left to try'), nKeys), h('div', {}, h('dt', {}, 'One pin at a time'), nOne), h('div', {}, h('dt', {}, 'Your lifts'), nLifts)),

@@ -58,12 +58,12 @@ async function show() {
   try { await load(); [title, v] = await view(r); } catch (e) { console.error(e); title = 'Shearline'; v = lost('The lessons did not load', 'Check your connection, then try again. Your progress is safe.', h('button', { type: 'button', class: 'btn big', on: { click: () => location.reload() } }, 'Try again')); }
   if (my !== token) { v.destroy?.(); return; }
   cur?.destroy?.(); cur = v; hidePop(); menu(false); clear(main, v.root); document.title = /Shearline/.test(title) ? title : `${title} | Shearline`; at = r; document.body.dataset.at = r; paintSide();
-  const m = /^m-\d+$/.test(r) && document.getElementById(r); if (m) { m.scrollIntoView({ block: 'start' }); m.focus({ preventScroll: true }); } else { scrollTo({ top: history.state?.y || 0, behavior: 'instant' }); if (!first) main.focus({ preventScroll: true }); }
+  const m = /^m-\d+$/.test(r) && document.getElementById(r); if (m) { m.scrollIntoView({ block: 'start' }); m.focus({ preventScroll: true }); } else { scrollTo({ top: history.state?.y ?? scrollMem.get('#' + r) ?? 0, behavior: 'instant' }); if (!first) main.focus({ preventScroll: true }); }
   $('[aria-current="page"]', side)?.scrollIntoView({ block: 'nearest' }); first = false;
 }
 addEventListener('hashchange', show);
 // Remember the place on each page, so Back returns to it.
-history.scrollRestoration = 'manual'; let saveT; addEventListener('scroll', () => { clearTimeout(saveT); const was = location.hash; saveT = setTimeout(() => { if (was === location.hash) history.replaceState({ y: scrollY }, ''); }, 120); }, { passive: true });
+history.scrollRestoration = 'manual'; const scrollMem = new Map(); let saveT; addEventListener('scroll', () => { clearTimeout(saveT); const was = location.hash; saveT = setTimeout(() => { if (was === location.hash) { scrollMem.set(was, scrollY); history.replaceState({ y: scrollY }, ''); } }, 120); }, { passive: true });
 
 // ---- word pop-ups ----
 const pop = h('div', { id: 'pop', role: 'tooltip', hidden: true }); document.body.append(pop); let owner;

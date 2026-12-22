@@ -29,7 +29,7 @@ function demo() {
 }
 
 function pace(total) {
-  const n = h('dd', { class: 'big' }), out = h('output'), r = h('input', { type: 'range', min: 1, max: 12, value: 2, 'data-act': 'pace', on: { input: () => paint() } });
+  const n = h('dd', { class: 'big' }), out = h('output'), r = h('input', { type: 'range', min: 1, max: 12, value: 2, 'data-act': 'pace', 'aria-label': 'Time you have each week', on: { input: () => paint() } });
   const paint = () => { const w = Math.ceil(total / 60 / +r.value), u = `${r.value} hour${r.value === '1' ? '' : 's'}`; n.textContent = `${w} week${w === 1 ? '' : 's'}`; out.textContent = u; r.setAttribute('aria-valuetext', `${u} a week, ${w} weeks`); };
   paint(); return h('div', { class: 'pace' }, h('dl', { class: 'stats one' }, h('div', {}, h('dt', {}, 'To finish the course'), n)), h('label', { class: 'rng' }, h('span', {}, 'Time you have each week'), out, r), h('p', { class: 'dim' }, `Counted from the real length of this course: ${hours(total)} of lessons and labs. Most of the skill comes from the practice you do on top of that.`));
 }

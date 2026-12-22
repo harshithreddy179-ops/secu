@@ -92,8 +92,8 @@ export async function labView(id) {
       const li = h('li', {}); li.innerHTML = inline(x.hints[hints++]); list.append(li);
       if (hints >= x.hints.length) more.remove(); else more.textContent = `Another hint (${x.hints.length - hints} left)`;
     } } }, 'Give me a hint');
-    clear(brief, h('p', { class: 'lab-step' + (x.repair ? ' rep' : '') }, x.repair ? 'Repair step' : `Step ${cur + 1} of ${steps.length}` + (x.level ? `. ${LEVEL[x.level]}` : '')), h('h2', { tabindex: -1 }, x.title), md(x.brief), list, x.hints.length ? null : h('p', { class: 'dim' }, 'No hints on this one. It joins two topics, and working out which two is part of the task.'), h('div', { class: 'hint-row' }, x.hints.length ? more : null,
-      h('details', { class: 'sol' }, h('summary', {}, x.hints.length ? 'Show the solution' : 'Give up and show the solution'), md(x.solution))));
+    clear(brief, h('p', { class: 'lab-step' + (x.repair ? ' rep' : '') }, x.repair ? 'Repair step' : `Step ${cur + 1} of ${steps.length}` + (x.level ? `. ${LEVEL[x.level]}` : '')), h('h2', { tabindex: -1 }, x.title), x.brief ? md(x.brief) : null, list, x.hints.length ? null : h('p', { class: 'dim' }, 'No hints on this one. It joins two topics, and working out which two is part of the task.'), h('div', { class: 'hint-row' }, x.hints.length ? more : null,
+      x.solution ? h('details', { class: 'sol' }, h('summary', {}, x.hints.length ? 'Show the solution' : 'Give up and show the solution'), md(x.solution)) : null));
   }
   let inst;
   function go(i) {

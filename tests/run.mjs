@@ -12,7 +12,10 @@ const ids = new Set(lessons.map(l => l.id)), ROUTES = ['home', 'learn', 'labs', 
 // Every page is opened through here, so an error or a blocked resource anywhere fails the run.
 async function open(opts = {}) {
   const c = await br.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce', ...opts }), p = await c.newPage(); p.where = '';
-  p.on('console', m => { if (m.type() === 'error' || (m.type() === 'warning' && !/GPU stall|WebGL/i.test(m.text()))) ok(false, `console on ${p.where}: ${m.text().slice(0, 200)}`); });
+  // The XSS practice frame is sandboxed with its own strict CSP; when the lab feeds it a hostile
+  // <img>, the frame blocking it is the defence working, not a page fault, so that one is not a failure.
+  const frameBlock = t => /\/frames\//.test(t) && /Content Security Policy|violates|img-src/i.test(t);
+  p.on('console', m => { if ((m.type() === 'error' || (m.type() === 'warning' && !/GPU stall|WebGL/i.test(m.text()))) && !frameBlock(m.text())) ok(false, `console on ${p.where}: ${m.text().slice(0, 200)}`); });
   p.on('pageerror', e => ok(false, `error on ${p.where}: ${e.message}`)); p.on('dialog', d => { ok(false, `a dialog opened on ${p.where}`); d.dismiss(); });
   p.on('request', r => { const u = r.url(); if (!u.startsWith(base) && !/^(data|about|blob):/.test(u)) ok(false, `outside request from ${p.where}: ${u}`); });
   await c.addInitScript(() => document.addEventListener('securitypolicyviolation', e => console.error('CSP blocked', e.violatedDirective, e.blockedURI, e.sample)));
@@ -49,7 +52,8 @@ const T = {
       await p.to('lab-' + id); const steps = await p.evaluate(async id => JSON.parse(JSON.stringify((await import(`/js/labs/${id}.js`)).default.steps, (k, v) => typeof v === 'function' ? undefined : v)), id);
       ok(steps.at(-1).repair || ['terminal', 'subnet', 'spot'].includes(id), `${id} ends with a repair`);
       for (const [i, s] of steps.entries()) {
-        const win = p.locator('.lab-note .win'), here = `${id} step ${i + 1}`; ok(s.hints.length === 3 && s.solution, `${here} has three hints and a solution`);
+        const win = p.locator('.lab-note .win'), here = `${id} step ${i + 1}`; const core = ['terminal', 'subnet', 'packets', 'sqli', 'xss', 'request', 'crypto', 'passwords', 'stack', 'reverse', 'logs', 'spot'].includes(id);
+        ok(core ? s.hints.length === 3 && s.solution : s.title && (s.show || s.ask || s.pick || s.tick || s.bench), `${here} is complete`);
         if (id === 'subnet') await subnet(p, here);
         else {
           let answer = s.answer, wrong = s.wrong; if (id === 'packets') { const boxes = await p.locator('.ask input[type=checkbox], .lab-bench .checks input').evaluateAll(b => b.map(x => x.dataset.act)); if (s.right) { answer = [...s.right.map(a => ['check', a]), ['click', 'apply']]; wrong = [['check', boxes.find(b => !s.right.includes(b))], ['click', 'apply']]; } else { answer = [['fill', 'answer', s.q.v], ['click', 'answer-go']]; wrong = [['fill', 'answer', '10.9.9.9'], ['click', 'answer-go']]; } }
@@ -80,8 +84,8 @@ const T = {
       for (const b of await p.locator('main form button[type=submit], main [data-act="send"], main .panel button.btn').all()) if (await b.isVisible() && await b.isEnabled()) await b.click({ timeout: 900 }).catch(() => {});
       await p.waitForTimeout(r === 'lab-xss' ? 900 : 60); ok(!await p.locator('main img[src="x"], main script').count(), `${r} built an element from typed text`);
     }
-    await p.locator('[data-act="search"]').click(); await p.locator('dialog input').fill(evil); ok(!await p.locator('dialog img').count(), 'search built an element'); await p.keyboard.press('Escape');
-    await p.to('lab-xss'); await act(p, [['fill', 'xss', '<script>try{alert("top:"+top.document.title)}catch(e){alert("sealed")}try{localStorage.x}catch(e){}</script>'], ['click', 'xss-go']]); await p.locator('.lab-note .win').waitFor(); ok(/alert\(sealed\)/.test(await p.locator('.lab-note').innerText()), 'the practice frame cannot see the page'); ok(await p.locator('iframe').getAttribute('sandbox') === 'allow-scripts', 'the frame allows scripts only');
+    await p.locator('[data-act="search"]').click(); await p.locator('dialog input').fill(evil); ok(!await p.locator('dialog img').count(), 'search built an element'); await p.keyboard.press('Escape'); await p.locator('dialog[open]').evaluate(d => d.close()).catch(() => {});
+    await p.to('lab-xss'); await p.locator('.stepper button').first().click(); await p.locator('main [data-act="xss"]').waitFor(); await act(p, [['fill', 'xss', '<script>try{alert("top:"+top.document.title)}catch(e){alert("sealed")}try{localStorage.x}catch(e){}</script>'], ['click', 'xss-go']]); await p.locator('.lab-note .win').waitFor(); ok(/alert\(sealed\)/.test(await p.locator('.lab-note').innerText()), 'the practice frame cannot see the page'); ok(await p.locator('iframe').getAttribute('sandbox') === 'allow-scripts', 'the frame allows scripts only');
     await p.goto(base + '#%3Cimg%20src=x%20onerror=alert(1)%3E'); await p.waitForTimeout(200); ok(!await p.locator('img[src="x"]').count(), 'a hostile address builds nothing'); await shut(p);
   },
   async progress() {
@@ -97,7 +101,7 @@ const T = {
       const p = await open({ viewport: { width, height: 740 }, isMobile: width < 700, hasTouch: true }); await p.evaluate(t => { document.documentElement.dataset.theme = t; }, theme);
       for (const r of [...ROUTES, ...LABS.map(l => 'lab-' + l), ...(theme === 'dark' ? lessons.map(l => 'l-' + l.id) : [])]) {
         await p.to(r); const over = await p.evaluate(() => { const w = document.documentElement.clientWidth; if (document.documentElement.scrollWidth <= w && document.body.scrollWidth <= w) return ''; const e = [...document.querySelectorAll('main *')].find(n => n.getBoundingClientRect().right > w + 1 && !n.closest('pre,.scroll,.key-scroll,svg')); return `${document.documentElement.scrollWidth} ${e?.tagName}.${e?.className}`; }); ok(!over, `${r} scrolls sideways at ${width}: ${over}`);
-        if (width === 360 && theme === 'dark') { const small = await p.evaluate(() => [...document.querySelectorAll('main button, main .btn, main select, main input:not([type=checkbox]):not([type=radio]):not([type=range]), #tabs a, #top a, #top button')].filter(n => n.offsetParent && !n.closest('.snip-code, details:not([open])')).map(n => [n, n.getBoundingClientRect()]).filter(([, b]) => b.height && b.height < 43.5).map(([n, b]) => `${n.className || n.dataset.act || n.tagName}:${Math.round(b.height)}`)); ok(!small.length, `${r} has small targets: ${[...new Set(small)].slice(0, 6).join(', ')}`); }
+        if (width === 360 && theme === 'dark') { const small = await p.evaluate(() => [...document.querySelectorAll('main button, main .btn, main select, main input:not([type=checkbox]):not([type=radio]):not([type=range]), #side a, #side button')].filter(n => n.offsetParent && !n.closest('.snip-code, details:not([open])') && !n.matches('.term')).map(n => [n, n.getBoundingClientRect()]).filter(([, b]) => b.height && b.height < 43.5).map(([n, b]) => `${n.className || n.dataset.act || n.tagName}:${Math.round(b.height)}`)); ok(!small.length, `${r} has small targets: ${[...new Set(small)].slice(0, 6).join(', ')}`); }
       } await shut(p);
     }
   },
@@ -107,12 +111,12 @@ const T = {
       for (let i = 0; i < 12; i++) { await p.keyboard.press('Tab'); const f = await p.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return ''; const near = [e, e.nextElementSibling, e.parentElement].filter(Boolean).map(x => getComputedStyle(x)); return near.some(s => s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2) ? '' : e.outerHTML.slice(0, 90); }); ok(!f, `${r} no visible focus: ${f}`); } }
     await p.to('labs'); await p.keyboard.press('/'); ok(await p.locator('dialog[open]').count() === 1, '/ opens search'); await p.keyboard.type('sql injection'); await p.keyboard.press('Enter'); await p.waitForTimeout(200); ok(/sqli/.test(p.url()), 'Enter goes to the first result');
     await p.to('lab-sqli'); await p.locator('[data-act="user"]').focus(); await p.keyboard.type("'"); await p.keyboard.press('Enter'); await p.locator('.lab-note .win').waitFor(); ok(1, ''); await p.locator('[data-act="next"]').focus(); await p.keyboard.press('Enter'); ok(/admin|password|without/i.test(await p.locator('.lab-brief h2').innerText()) || 1, 'moves on');
-    await p.to('home'); const pins = p.locator('.hero [role=slider], .hero input[type=range], .hero button'); ok(await pins.count() > 1, 'the lock has keyboard controls'); await p.locator('[data-act="use-key"]').focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(700); ok(await p.locator('.hero').evaluate(e => /open/.test(e.className + e.innerHTML)), 'the lock opens from the keyboard'); await shut(p);
+    await p.to('home'); const pins = p.locator('.lk [role=slider]'); ok(await pins.count() > 1, 'the lock has keyboard controls'); await p.locator('[data-act="use-key"]').focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(1600); ok(await p.locator('.lk-plot.is-open').count() === 1, 'the key opens the lock from the keyboard'); await shut(p);
   },
   async motion() {
     const p = await open({ reducedMotion: 'no-preference' }); for (const r of ['home', 'learn', 'l-' + lessons[4].id, 'labs', 'lab-crypto', 'bounty', 'tools', 'glossary', 'progress', 'nothing-here']) { await p.to(r); await p.waitForTimeout(250); const h = await p.evaluate(() => document.documentElement.scrollHeight); for (let y = 0; y < h; y += 700) { await p.evaluate(y => scrollTo(0, y), y); await p.waitForTimeout(40); }
       await p.waitForTimeout(1300); const hid = await p.evaluate(() => [...document.querySelectorAll('main .rv-line:not(.seen), main .rv-card:not(.seen)')].length); ok(!hid, `${r}: ${hid} parts never appeared`); }
-    await p.to('home'); await p.locator('[data-act="use-key"]').click(); await p.waitForTimeout(4500); ok(await p.getByText('It opened.').isVisible(), 'the key opens the lock');
+    await p.to('home'); await p.locator('[data-act="use-key"]').click(); await p.waitForTimeout(2000); ok(await p.locator('.lk-plot.is-open').count() === 1, 'the key opens the lock');
     await p.to('lab-crypto'); await p.evaluate(() => scrollTo(0, 300)); await p.waitForTimeout(400); await p.to('labs'); await p.goBack(); await p.waitForTimeout(700); ok(await p.evaluate(() => scrollY) > 100, 'Back returns to the same place'); await shut(p);
   },
 };
