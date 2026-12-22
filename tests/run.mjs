@@ -5,7 +5,7 @@ import { MODULES, parseModule } from '../js/course.js'; import { TERMS } from '.
 const { chromium } = createRequire(import.meta.url)('playwright');
 const only = process.argv.slice(2), srv = await serve(0), base = `http://127.0.0.1:${srv.address().port}/`, br = await chromium.launch();
 let bad = 0, good = 0; const ok = (c, m) => { if (c) good++; else { bad++; console.log('  FAIL', m); } return c; };
-const LABS = ['terminal', 'subnet', 'packets', 'sqli', 'xss', 'request', 'crypto', 'passwords', 'stack', 'reverse', 'logs', 'spot', 'web-server'];
+const LABS = ['terminal', 'subnet', 'packets', 'sqli', 'xss', 'request', 'crypto', 'passwords', 'stack', 'reverse', 'logs', 'spot', 'web-server', 'binary'];
 const lessons = MODULES.flatMap(m => parseModule(fs.readFileSync(new URL(`../content/${m.file}.md`, import.meta.url), 'utf8')));
 const ids = new Set(lessons.map(l => l.id)), ROUTES = ['home', 'learn', 'labs', 'bounty', 'tools', 'glossary', 'progress'];
 

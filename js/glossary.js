@@ -108,5 +108,10 @@ export const TERMS = {
   'ssti': "Server-side template injection. User text becomes part of a page template, so the template engine runs it, often as code on the server.",
   'deserialization': "Turning stored or sent bytes back into an object. With a code-capable format and untrusted bytes, it can run an attacker's code.",
   'xxe': "XML external entity injection. A crafted XML document makes the parser read files or fetch URLs the attacker chooses.",
+  'register': "A small, very fast storage slot inside the processor. x86-64 has rax, rdi, rsp and others.",
+  'heap': "The memory a program asks for while it runs, with malloc or new, and gives back with free or delete.",
+  'use-after-free': "Using a pointer to memory that has already been freed, so it may now hold someone else's data.",
+  'gadget': "A short run of existing instructions ending in a return, chained with others in return-oriented programming.",
+  'rop': "Return-oriented programming: building an attack from fragments of a program's own code instead of injected code.",
   'xss': "Cross-site scripting. Getting your own script to run in someone else's view of a site.",
 };
