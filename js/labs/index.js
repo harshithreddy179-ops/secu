@@ -22,11 +22,13 @@ export const LABS = [
   { id: 'binary', title: 'From overflow to ROP', steps: 6, mins: 40, lesson: 'bin-rop', line: 'Find the offset, redirect execution, then see why NX, ASLR and a canary push you to ROP.' },
   { id: 'web-state', title: 'Tokens, state and trust', steps: 6, mins: 40, lesson: 'web-jwt', line: 'Forge a token, poison a prototype, win a race, and close each hole.' },
   { id: 'crypto-attacks', title: 'Breaking weak crypto', steps: 6, mins: 40, lesson: 'crypto-padding', line: 'Decrypt with an oracle, exploit a reused nonce, forge a hash, and fix each.' },
+  { id: 'ad', title: 'Paths to Domain Admin', steps: 6, mins: 40, lesson: 'ad-kerberos', line: 'Roast a service account, abuse delegation, and cut the path.' },
+  { id: 'cloud', title: 'From SSRF to the cloud', steps: 6, mins: 40, lesson: 'cloud-metadata', line: 'Steal a role from the metadata service, escape a container, and lock it down.' },
 ];
 const LOAD = {
   terminal: () => import('./terminal.js'), subnet: () => import('./subnet.js'), packets: () => import('./packets.js'), sqli: () => import('./sqli.js'),
   xss: () => import('./xss.js'), request: () => import('./request.js'), crypto: () => import('./crypto.js'), passwords: () => import('./passwords.js'),
-  stack: () => import('./stack.js'), reverse: () => import('./reverse.js'), logs: () => import('./logs.js'), spot: () => import('./spot.js'), 'web-server': () => import('./web-server.js'), binary: () => import('./binary.js'), 'web-state': () => import('./web-state.js'), 'crypto-attacks': () => import('./crypto-attacks.js'),
+  stack: () => import('./stack.js'), reverse: () => import('./reverse.js'), logs: () => import('./logs.js'), spot: () => import('./spot.js'), 'web-server': () => import('./web-server.js'), binary: () => import('./binary.js'), 'web-state': () => import('./web-state.js'), 'crypto-attacks': () => import('./crypto-attacks.js'), 'ad': () => import('./ad.js'), 'cloud': () => import('./cloud.js'),
 };
 export const lab = id => LABS.find(l => l.id === id);
 export const labDone = id => P.labSteps(id).length >= lab(id).steps;

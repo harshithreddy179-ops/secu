@@ -120,5 +120,13 @@ export const TERMS = {
   'length extension': "An attack on hash(secret+message) MACs: knowing the hash and the message length, an attacker appends data and forges a valid hash without the secret.",
   'side channel': "A leak through how a system behaves rather than what it returns: timing, power use, sound or cache effects can reveal a secret.",
   'cbc': "Cipher Block Chaining: an AES mode where each block is XORed with the previous ciphertext block before encryption. Needs padding, and is vulnerable to padding oracles if decryption is unauthenticated.",
+  'active directory': "Microsoft's directory service: one database of a network's users, computers and groups, with Kerberos deciding access. The backbone of most corporate networks.",
+  'kerberos': "The authentication protocol Active Directory uses. It hands out time-limited tickets so passwords are not sent around; the design is what Kerberoasting abuses.",
+  'kerberoasting': "Requesting a service ticket for an account with an SPN, then cracking the service account's password offline because the ticket is encrypted with its key.",
+  'iam': "Identity and Access Management: the cloud's rules for who may do what. Over-broad roles are the commonest cause of cloud breaches.",
+  'metadata service': "A special internal address (169.254.169.254) where a cloud VM reads its own credentials. Reaching it via SSRF lets an attacker inherit the machine's role.",
+  'container': "A process fenced off from the host by kernel namespaces and capabilities, sharing the host kernel. Not a virtual machine; isolation depends on its settings.",
+  'capabilities': "Fine-grained slices of root's power on Linux. A container keeps a small safe set; CAP_SYS_ADMIN, granted by --privileged, allows mounting and escape.",
+  'kubernetes': "A system for running containers across many machines, with role-based access control (RBAC) deciding who may do what in the cluster.",
   'xss': "Cross-site scripting. Getting your own script to run in someone else's view of a site.",
 };
