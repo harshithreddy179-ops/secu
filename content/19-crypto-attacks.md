@@ -302,7 +302,7 @@ Take the toy server and add a second parameter the attacker would like to flip. 
 :::
 
 :::sources Prerequisites and sources
-Prerequisites: [Hashing and why it is not encryption](#l-crypto-hash). About 85 minutes. Sources: RFC 2104 (HMAC), the Merkle-Damgard construction description for SHA-2, and the hashpump tool for practice. SHA-3's resistance is in NIST FIPS 202.
+Prerequisites: [Encoding, hashing and encryption](#l-crypto-words). About 85 minutes. Sources: RFC 2104 (HMAC), the Merkle-Damgard construction description for SHA-2, and the hashpump tool for practice. SHA-3's resistance is in NIST FIPS 202.
 :::
 
 @@ crypto-rsa | Attacking weak RSA | 15
@@ -498,5 +498,5 @@ Measure the timing difference between `==` and `hmac.compare_digest` on a 32-byt
 :::
 
 :::sources Prerequisites and sources
-Prerequisites: [Hashing and why it is not encryption](#l-crypto-hash). About 75 minutes. Sources: the documentation for `hmac.compare_digest`, `crypto.timingSafeEqual` and `subtle.ConstantTimeCompare`, and Paul Kocher's original timing-attack paper (1996). CPU-level side channels are a deeper topic in the systems module.
+Prerequisites: [Encoding, hashing and encryption](#l-crypto-words). About 75 minutes. Sources: the documentation for `hmac.compare_digest`, `crypto.timingSafeEqual` and `subtle.ConstantTimeCompare`, and Paul Kocher's original timing-attack paper (1996). CPU-level side channels are a deeper topic in the systems module.
 :::
