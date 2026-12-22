@@ -129,7 +129,7 @@ main{min-width:0;container:main/inline-size}
 .lk-panel{padding:8px 20px 22px;background:var(--panel);border-top:1px solid var(--strong)}.lk-say{min-height:7.75em;margin:16px 0}.lk-panel .rng{margin:18px 0 10px}
 
 /* ---------- the login you can break into ---------- */
-.demo{display:grid;border-block:1px solid var(--strong)}.demo-fig{position:relative;display:grid;align-content:space-between;gap:36px;min-height:360px;padding:62px var(--pad) 30px;background-color:var(--panel)}.demo-fig .chip{left:0;top:0;margin:0;padding:10px var(--pad);background:none;color:var(--soft)}
+.demo{display:grid;border-block:1px solid var(--strong)}.hero-demo{border-top:0}.demo-fig{position:relative;display:grid;align-content:space-between;gap:36px;min-height:360px;padding:62px var(--pad) 30px;background-color:var(--panel)}.demo-side .stats{margin-bottom:4px}.demo-fig .chip{left:0;top:0;margin:0;padding:10px var(--pad);background:none;color:var(--soft)}
 .demo-q .sql{padding:0;border:0;background:none;font-size:clamp(1rem,2.2vw,1.4375rem);line-height:1.75}
 .demo-out b{display:block;font-size:clamp(2.25rem,5vw,3.5rem);line-height:1;font-stretch:75%;letter-spacing:-.03em}.demo-out.open b{color:var(--second)}.demo-out.shut b{color:var(--ok)}.demo-out p{margin:8px 0 0;color:var(--soft)}
 .demo-side{display:grid;align-content:start;gap:16px;padding:24px 20px;background:var(--bg);border-top:1px solid var(--strong)}.demo-side p{margin:0}.demo-side a{color:var(--link)}
