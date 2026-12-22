@@ -6,7 +6,7 @@ A free, static cybersecurity course. This file is the plan. Tick off phases here
 Beginners with some programming (about C++ level) and no security background. Many are students with 1–2 hours a week, so lessons are short and progress is saved. Plain English, short sentences, every term explained the first time. It must work on a phone and on a 4 GB laptop that cannot run virtual machines.
 
 ## Hard rules
-1. **Every lab is simulated in the browser.** No lab sends traffic to any real system. No backend.
+1. **Every lab is simulated in the browser.** No lab sends traffic to any real system. No backend. The advanced modules (binary, Active Directory, forensics, cloud) also ship **local** Docker/VM labs under `range/`, for learners who can run them: these bind services to localhost only, use fictional targets, and are **never** deployed to Vercel (`range/` is in `.vercelignore`). The browser labs remain the path for a phone or a 4 GB laptop.
 2. **Teach on toy targets only.** No malware, no working exploits for real products, no phishing kits, no credential-stealing pages.
 3. **Every attack lab ends with a repair step.** The learner is not done until the bug is fixed.
 4. Legal and ethical rules come before the first attack lesson, and the bounty section repeats them.
@@ -27,7 +27,9 @@ Motion: things open along the shear line (`js/motion.js`), sparks answer a right
 Body text 16–17 px, lines under 70 characters, 44 px touch targets, visible focus, reduced motion respected.
 
 ## Lessons
-Idea, worked example, how to spot it, how to fix it, "try this", then 1–3 quiz questions with explanations. 350–700 words. The file format is in `README.md`.
+Foundations and intermediate lessons: idea, worked example, how to spot it, how to fix it, "try this", then 1–3 quiz questions with explanations. 350–700 words. The file format is in `README.md`.
+
+**Advanced and expert lessons** (the zero-to-advanced rewrite, from December 2026) are deeper and run longer (roughly 450–900 words of prose, code blocks on top). Each covers, in order: (1) the problem and why it matters, with a real incident; (2) how it works inside, with a diagram; (3) vulnerable code or protocol detail; (4) a worked walkthrough against our own toy target, showing **real output captured by running it**; (5) root cause and the secure fix; (6) detection, with logs and a sample rule; (7) common mistakes / how defences weaken (a `:::weak` box); (8) a lab plus five hard quiz questions and an open `:::challenge`; (9) prerequisites, realistic time and primary sources (a `:::sources` box). Every code sample is run and every lab solved before the lesson ships; anything that cannot be run here (a live Windows domain, a cloud account) is described and clearly marked as not simulated, with a local lab pointer. Write everything in original words; link only primary sources (OWASP, PortSwigger, NIST, MITRE, RFCs, official docs); never invent a CVE, statistic or command output.
 
 ## Labs
 Each lab module exports `steps` with a brief, three hints, a solution, and `answer` and `wrong` as lists of UI actions. `tests/run.mjs` plays them.
@@ -49,6 +51,22 @@ Not confirmed on the official pages, because the build machine could not reach t
 - [x] 5. Modules 9–10 with lab logs and Chai Cart
 - [x] 6. Module 12, glossary, search, cheat sheets
 - [ ] 7. Full test pass, then launch
+
+## Zero-to-advanced curriculum (December 2026)
+The owner asked to turn the course from beginner-only into a serious zero-to-advanced curriculum. Foundations and intermediate modules (1–12) stay; advanced and expert modules are added, each to the deeper lesson standard above. This is content work only; the UI is not redesigned. Advanced modules bind their local labs to localhost and never deploy to Vercel.
+
+- [x] A. Advanced band, modules 13–19, all to the full standard with verified real output, three-level browser labs (guided / hinted / blind, the blind step combining two topics), and local Docker/VM labs:
+  - 13 Advanced web: the server — SSRF + cloud metadata, SSTI, deserialization, XXE
+  - 14 Advanced web: protocols and state — JWT/OAuth, prototype pollution, races, request smuggling, cache poisoning, GraphQL
+  - 15 Binary exploitation — assembly, stack overflow/ret2win, format strings, heap use-after-free, ROP with NX/ASLR/canary/CFI
+  - 16 Reverse engineering — static (strings/objdump/Ghidra), dynamic (GDB), serial recovery and binary patching
+  - 17 Active Directory — Kerberos, Kerberoasting/AS-REP, delegation and domain-takeover paths
+  - 18 Cloud and containers — IAM + metadata service, container escape, Kubernetes RBAC, CI/CD supply chain
+  - 19 Attacking cryptography — padding oracle, nonce reuse, length extension, weak RSA, timing
+- [ ] B. Expert band, modules 20–27: blue team (SIEM/Sigma/YARA/hunting/forensics/IR/ATT&CK), malware analysis (harmless samples), fuzzing + CodeQL/Semgrep + patch diffing, kernel and browser, AI security, secure architecture and zero trust, CVE case studies (Log4Shell, Heartbleed, EternalBlue, xz), capstones + expanded bug-bounty track.
+- [ ] C. Full test pass (note: the keyboard and motion suites have pre-existing failures — focus-visible outline on `.bk-cut` and lab inputs, scroll restoration on Back, and flaky reveal-under-load — that pre-date this work; fix before launch), reviewer pass on technical claims, then launch.
+
+New routes added by the advanced band: `#m-13`…`#m-19`, the lessons under them, and labs `#lab-web-server`, `#lab-web-state`, `#lab-binary`, `#lab-ad`, `#lab-cloud`, `#lab-crypto-attacks` (plus the existing `reverse`/`stack`). Local labs live in `range/`.
 
 ## Done means
 - An automated browser test solves every lab step with the official solution, and wrong answers are refused.
