@@ -46,7 +46,7 @@ async function show() {
   if (my !== token) { v.destroy?.(); return; }
   const swap = () => {
     cur?.destroy?.(); cur = v; hidePop(); clear(main, v.root); document.title = /Shearline/.test(title) ? title : `${title} | Shearline`;
-    document.body.dataset.m = stone(r); document.body.dataset.sec = sec; document.body.dataset.full = v.full ? '1' : ''; $$('[data-r]').forEach(a => { if (a.dataset.r === sec) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.body.dataset.m = stone(r); document.body.dataset.sec = sec; document.body.dataset.at = r; document.body.dataset.full = v.full ? '1' : ''; $$('[data-r]').forEach(a => { if (a.dataset.r === sec) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     const m = r.match(/^m-\d+$/) && document.getElementById(r); if (m) { m.scrollIntoView({ behavior: 'auto', block: 'start' }); m.focus({ preventScroll: true }); } else { scrollTo({ top: history.state?.y || 0, behavior: 'instant' }); if (!first) main.focus({ preventScroll: true }); }
     reveal(main); first = false; onScroll();
   };
