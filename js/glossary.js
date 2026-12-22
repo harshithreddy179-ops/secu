@@ -113,5 +113,7 @@ export const TERMS = {
   'use-after-free': "Using a pointer to memory that has already been freed, so it may now hold someone else's data.",
   'gadget': "A short run of existing instructions ending in a return, chained with others in return-oriented programming.",
   'rop': "Return-oriented programming: building an attack from fragments of a program's own code instead of injected code.",
+  'graphql': "A query language for APIs where the client asks one endpoint for exactly the fields it wants. Flexible, and easy to under-protect.",
+  'prototype pollution': "A JavaScript attack that writes to the shared parent object through a key like __proto__, changing every object at once.",
   'xss': "Cross-site scripting. Getting your own script to run in someone else's view of a site.",
 };

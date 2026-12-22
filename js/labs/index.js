@@ -20,11 +20,12 @@ export const LABS = [
   { id: 'spot', title: 'Spot the bug', steps: 4, mins: 25, lesson: 'code-reading', line: 'Ten snippets. Click the line you would not merge.' },
   { id: 'web-server', title: 'The server as a weapon', steps: 6, mins: 40, lesson: 'web-ssrf', line: 'SSRF, template injection and XXE against one toy app, then lock it down.' },
   { id: 'binary', title: 'From overflow to ROP', steps: 6, mins: 40, lesson: 'bin-rop', line: 'Find the offset, redirect execution, then see why NX, ASLR and a canary push you to ROP.' },
+  { id: 'web-state', title: 'Tokens, state and trust', steps: 6, mins: 40, lesson: 'web-jwt', line: 'Forge a token, poison a prototype, win a race, and close each hole.' },
 ];
 const LOAD = {
   terminal: () => import('./terminal.js'), subnet: () => import('./subnet.js'), packets: () => import('./packets.js'), sqli: () => import('./sqli.js'),
   xss: () => import('./xss.js'), request: () => import('./request.js'), crypto: () => import('./crypto.js'), passwords: () => import('./passwords.js'),
-  stack: () => import('./stack.js'), reverse: () => import('./reverse.js'), logs: () => import('./logs.js'), spot: () => import('./spot.js'), 'web-server': () => import('./web-server.js'), binary: () => import('./binary.js'),
+  stack: () => import('./stack.js'), reverse: () => import('./reverse.js'), logs: () => import('./logs.js'), spot: () => import('./spot.js'), 'web-server': () => import('./web-server.js'), binary: () => import('./binary.js'), 'web-state': () => import('./web-state.js'),
 };
 export const lab = id => LABS.find(l => l.id === id);
 export const labDone = id => P.labSteps(id).length >= lab(id).steps;

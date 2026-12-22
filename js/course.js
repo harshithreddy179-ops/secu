@@ -15,6 +15,7 @@ export const MODULES = [
   { n: 12, file: '12-pro', title: 'Going pro', level: 'Intermediate', needs: [6], blurb: 'Choosing a path, proving it, and the first 12 months.' },
   { n: 13, file: '13-web-server', title: 'Advanced web: the server', level: 'Advanced', needs: [6], blurb: 'SSRF to cloud keys, template injection, deserialization and XXE.' },
   { n: 15, file: '15-binary', title: 'Binary exploitation', level: 'Advanced', needs: [5, 8], blurb: 'Assembly, stack and heap, overflows, format strings, ROP, and what stops them.' },
+  { n: 14, file: '14-web-state', title: 'Advanced web: protocols and state', level: 'Advanced', needs: [6, 7], blurb: 'Smuggling, cache poisoning, races, prototype pollution, JWT, OAuth and GraphQL.' },
 ];
 export const CORE = MODULES.slice(0, 12);
 export const needsText = m => m.needs.length ? `Do module${m.needs.length > 1 ? 's' : ''} ${m.needs.join(', ').replace(/, (\d+)$/, ' and $1')} first.` : 'No knowledge needed.';
