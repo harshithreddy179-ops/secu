@@ -1,5 +1,4 @@
 // Lab registry and the frame every lab runs in: steps, hints, solution, repair.
-import { sparksAt, unlock } from '../motion.js';
 import { h, clear, icon, say } from '../dom.js';
 import { render, inline } from '../markdown.js';
 import { pinRow } from '../lock.js';
@@ -75,7 +74,6 @@ export async function labView(id) {
         cur < steps.length - 1 ? h('button', { type: 'button', class: 'btn', 'data-act': 'next', on: { click: () => go(cur + 1) } }, 'Next step', icon('right'))
           : lastOne ? h('p', { class: 'lab-all' }, 'Every pin is set. ', h('a', { href: '#labs' }, 'Pick another lab'), ' or ', h('a', { href: '#l-' + meta.lesson }, 'go back to the lesson'), '.')
             : h('button', { type: 'button', class: 'btn', on: { click: () => go(firstOpen()) } }, 'Go to the step you skipped')));
-      if (fresh) { sparksAt(meter, { n: 46 }); if (lastOne) unlock(); }
       root.dataset.solved = P.labSteps(id).length; if (fresh) say('Step solved. ' + (msg || ''));
     },
     no(msg) { clear(note, h('div', { class: 'miss' }, h('p', {}, msg))); },

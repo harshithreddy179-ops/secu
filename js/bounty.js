@@ -2,6 +2,7 @@ import { h, clear, icon, say } from './dom.js';
 import { requestEditor } from './labs/http.js';
 import { newShop, TEMPLATES, BUGS, RUBRIC, grade } from './chaicart.js';
 import { calculator, rating } from './cvss.js';
+import { pageHead } from './parts.js';
 import * as P from './progress.js';
 
 const FINE = 50;
@@ -35,7 +36,7 @@ export function bountyView() {
 
   paint();
   return h('article', { class: 'bounty' },
-    h('header', { class: 'b-head' }, h('div', {}, h('p', { class: 'b-kind' }, 'Mock bug bounty'), h('h1', {}, 'Chai Cart'), h('p', { class: 'lede' }, 'A made-up shop has invited you to test it. Six bugs are hidden in its pages and API. Find them, then write reports that someone could act on.')), score_),
+    pageHead('Chai Cart', 'A mock bug bounty. A made-up shop has invited you to test it. Six bugs are hidden in its pages and API. Find them, then write reports that someone could act on.', score_),
     h('section', { class: 'b-prog', 'aria-labelledby': 'prog' }, h('h2', { id: 'prog' }, 'Programme rules'),
       h('div', { class: 'b-cols' },
         h('div', {}, h('h3', {}, 'In scope'), h('ul', { class: 'scope in' }, h('li', {}, h('code', {}, 'www.chaicart.example')), h('li', {}, h('code', {}, 'api.chaicart.example')))),

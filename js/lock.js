@@ -1,227 +1,174 @@
-// The hero: a working pin-tumbler lock. The viewport is the lock. Everything
-// above the red line is the housing, everything below is the plug.
-import { h, s, clear, clamp, reduced, say, icon } from './dom.js';
-import * as sound from './sound.js';
-import { sparks, JEWELS } from './motion.js';
-import { tunnel } from './tunnel.js';
+// The lock on the first page, and the small pin meters used everywhere else.
+import { h, s, clear, clamp, reduced, say } from './dom.js';
 
-const NAMES = ['Linux', 'Networks', 'Web', 'Crypto', 'Systems'];
-const GEM = [['#12c981', '#a6ffd9', '#05603e'], ['#2f6bff', '#b9d0ff', '#0f2c8a'], ['#ff2947', '#ffb3bc', '#8a0519'], ['#ff9a1f', '#ffe0a8', '#8f4a00'], ['#9a4dff', '#dfc6ff', '#46158f']];
-const CUT = [44, 70, 30, 58, 36]; // how far each pin must rise, before scaling
-const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-
-export function lockHero({ copy, inside }) {
-  const topSvg = s('svg', { class: 'lock-svg', 'aria-hidden': 'true' });
-  const botSvg = s('svg', { class: 'lock-svg', role: 'group', 'aria-label': 'Lock pins. Use the up and down arrow keys to lift a pin to the shear line.' });
-  const topHalf = h('div', { class: 'half housing' }, topSvg, h('div', { class: 'hero-copy' }, copy));
-  const status = h('p', { class: 'lock-status', 'aria-live': 'polite' });
-  const botHalf = h('div', { class: 'half plug' }, botSvg, status);
-  const again = h('button', { type: 'button', class: 'linkish', on: { click: () => relock() } }, 'Lock it again');
-  const inner = h('div', { class: 'inside-in' }, inside, again);
-  const view = h('canvas', { 'aria-hidden': 'true' }), insideBox = h('div', { class: 'inside' }, view, inner), seamA = h('i', { class: 'seam' }), seamB = h('i', { class: 'seam' });
-  let deep = tunnel(view, reduced());
-  const stick = h('div', { class: 'hero-stick' }, insideBox, botHalf, topHalf);
-  const root = h('section', { class: 'hero', 'aria-label': 'Introduction' }, stick);
-
-  let W = 0, H = 0, k = 1, shear = 0, gap = 100, pw = 40, xs = [], A = 0, R = 0, blade = 0, tipOff = 0;
-  let pins = [], keyG, pickG, raf = 0, last = 0, visible = true, openM = 0, wantOpen = false, keyM = 0, wantKey = false, pick = null, dead = false, prevOpen = 0;
-  const still = reduced();
-  const st = CUT.map((c, i) => ({ c, kl: 84 + i * 12, kv: 0, dl: 84 + i * 12, dv: 0, set: false, dwell: 0, arrow: 0 }));
-
-  const pinPath = (w, len, tip) => `M${-w / 2} 0H${w / 2}V${len - tip}L${w * 0.14} ${len}H${-w * 0.14}L${-w / 2} ${len - tip}Z`;
-
-  function lift(u) { // blade height at distance u back from the key's tip
-    if (u <= 0) return 0;
-    let v = R;
-    xs.forEach((x, i) => { v = Math.min(v, st[i].c * k + Math.max(0, Math.abs(u - (tipOff + xs[4] - x)) - pw * 0.24) * 1.15); });
-    return Math.min(v, u * 1.25);
-  }
-
-  function layout() {
-    W = stick.clientWidth; H = stick.clientHeight;
-    if (!W || !H) return;
-    const wide = W >= 860;
-    k = wide ? clamp(H / 860, 0.72, 1.25) : clamp(H / 1080, 0.56, 0.86);
-    shear = Math.round(H * (wide ? 0.615 : 0.655));
-    gap = wide ? clamp(W * 0.082, 70, 140) : (W - 76) / 4.1;
-    pw = gap * (wide ? 0.46 : 0.5);
-    const right = wide ? W - Math.max(70, (W - 1360) / 2 + 40) : W - 42;
-    xs = NAMES.map((_, i) => right - (4 - i) * gap);
-    A = 150 * k; R = 86 * k; tipOff = gap * 0.75; blade = tipOff + 4 * gap + gap * 0.95;
-    topHalf.append(seamA); botHalf.append(seamB);
-    topHalf.style.height = shear + 'px'; botHalf.style.top = shear + 'px';
-    draw();
-  }
-
-  function draw() {
-    const tip = shear + A, top = shear - 232 * k, dLen = 72 * k, kwTop = tip - R - 8 * k, kwBot = tip + 40 * k;
-    for (const g of [topSvg, botSvg]) { g.setAttribute('viewBox', `0 0 ${W} ${H}`); g.setAttribute('width', W); g.setAttribute('height', H); clear(g); }
-    const grad = (id, stops, vert) => s('linearGradient', { id, x1: 0, y1: 0, x2: vert ? 0 : 1, y2: vert ? 1 : 0 }, stops.map(([o, c]) => s('stop', { offset: o, 'stop-color': c })));
-    const defs = p => s('defs', {}, grad(p + 'steel', [[0, '#fffafb'], [0.28, '#e9d9de'], [0.5, '#fff'], [0.78, '#b79fa9'], [1, '#e6d6dc']]), grad(p + 'key', [[0, '#fff'], [0.45, '#e8d9de'], [0.55, '#bda6af'], [1, '#f3e8eb']], true), GEM.map((c, i) => grad(p + 'gem' + i, [[0, c[1]], [0.3, c[0]], [0.62, c[0]], [1, c[2]]])), GEM.map((c, i) => s('radialGradient', { id: p + 'glow' + i }, s('stop', { offset: 0, 'stop-color': c[0], 'stop-opacity': 0.85 }), s('stop', { offset: 1, 'stop-color': c[0], 'stop-opacity': 0 }))));
-    topSvg.append(defs('a')); botSvg.append(defs('b'));
-    botSvg.style.top = -shear + 'px';
-    // housing: drilled chambers with engraved labels
-    xs.forEach((x, i) => {
-      topSvg.append(s('rect', { x: x - pw / 2 - 3, y: top, width: pw + 6, height: shear - top, fill: 'var(--ink)' }));
-      topSvg.append(s('text', { x, y: top - 14 * Math.max(k, 0.8), 'text-anchor': 'middle', class: 'pin-label' }, NAMES[i]));
-    });
-    // plug: chambers run down into the keyway
-    xs.forEach(x => botSvg.append(s('rect', { x: x - pw / 2 - 3, y: shear, width: pw + 6, height: kwTop - shear + 2, fill: 'var(--ink)' })));
-    botSvg.append(s('rect', { x: -10, y: kwTop, width: W + 20, height: kwBot - kwTop, fill: 'var(--ink)' }));
-
-    // the key
-    const pts = [];
-    for (let u = 0; u <= blade; u += 3) pts.push(`${(-u).toFixed(1)} ${(tip - lift(u)).toFixed(1)}`);
-    const r = 92 * k, cy = tip + 34 * k - 60 * k, bx = -blade - r * 0.92;
-    keyG = s('g', { class: 'key' },
-      s('path', { d: `M${pts.join('L')}L${-blade} ${tip + 34 * k}L-14 ${tip + 34 * k}L0 ${tip}Z`, fill: 'url(#bkey)' }),
-      s('path', { d: `M${-blade} ${tip + 12 * k}H${-gap * 0.5}`, stroke: 'var(--ink)', 'stroke-opacity': 0.28, 'stroke-width': 5 * k, fill: 'none', 'stroke-linecap': 'round' }),
-      s('path', { 'fill-rule': 'evenodd', fill: 'url(#bkey)', d: `M${bx + r} ${cy}a${r} ${r} 0 1 0 ${-2 * r} 0a${r} ${r} 0 1 0 ${2 * r} 0zM${bx - r * 0.3} ${cy}a${r * 0.2} ${r * 0.2} 0 1 0 ${-r * 0.4} 0a${r * 0.2} ${r * 0.2} 0 1 0 ${r * 0.4} 0z` }),
-      s('rect', { x: -blade - 12 * k, y: cy - 58 * k, width: 20 * k, height: 122 * k, rx: 3, fill: 'url(#bsteel)' }));
-    botSvg.append(keyG);
-
-    // pins exist in both halves; each half clips the part it does not own
-    pins = xs.map((x, i) => {
-      const len = A - st[i].c * k, make = (svg, inter) => {
-        const id = inter ? 'b' : 'a';
-        const d = s('g', {}, s('rect', { x: -pw / 2, y: 0, width: pw, height: dLen, rx: 3, fill: `url(#${id}steel)` }), s('rect', { x: pw * 0.16, y: 0, width: pw * 0.2, height: dLen, fill: 'var(--ink)', 'fill-opacity': 0.13 }));
-        const p = s('g', {}, s('path', { d: pinPath(pw, len, pw * 0.42), fill: `url(#${id}gem${i})` }), s('path', { d: `M${pw * 0.16} 4V${len - pw * 0.42}H${pw * 0.36}V4Z`, fill: 'var(--ink)', 'fill-opacity': 0.18 }));
-        const sp = s('path', { fill: 'none', stroke: '#fff', 'stroke-width': Math.max(2, 3 * k), 'stroke-linejoin': 'round' });
-        const glow = s('ellipse', { class: 'pin-glow', cx: 0, cy: shear, rx: gap * 0.95, ry: 120 * k, fill: `url(#${id}glow${i})` });
-        const g = s('g', inter ? { class: 'pin', role: 'slider', tabindex: 0, 'aria-label': `${NAMES[i]} pin`, 'aria-orientation': 'vertical', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': 0, 'data-pin': i } : {},
-          inter && s('rect', { class: 'pin-hit', x: -gap / 2, y: shear, width: gap, height: kwBot - shear, fill: 'transparent' }), glow, sp, d, p);
-        g.setAttribute('transform', `translate(${x} 0)`);
-        svg.append(g); return { g, d, p, sp };
-      };
-      return { a: make(topSvg), b: make(botSvg, true), len, top, dLen };
-    });
-    pins.forEach((p, i) => {
-      p.b.g.addEventListener('keydown', e => {
-        const step = { ArrowUp: 4, ArrowRight: 4, ArrowDown: -4, ArrowLeft: -4 }[e.key];
-        if (!step) return; e.preventDefault();
-        if (st[i].set) return;
-        const goal = st[i].c, before = st[i].arrow;
-        st[i].arrow = clamp(before + step, 0, 84);
-        if ((before < goal && st[i].arrow >= goal) || (before > goal && st[i].arrow <= goal)) { st[i].arrow = goal; setPin(i); }
-        kick();
-      });
-      p.b.g.addEventListener('blur', () => { st[i].arrow = 0; kick(); });
-    });
-    pickG = s('path', { class: 'pick', d: `M0 0l7 5v13q0 8-9 8H-900v-9H-10q3 0 3-4z`, fill: 'var(--line)' });
-    botSvg.append(pickG);
-    kick();
-  }
-
-  function setPin(i) {
-    if (st[i].set) return;
-    st[i].set = true; sound.click(0.9 + i * 0.08); for (const x of [pins[i].a, pins[i].b]) x.g.classList.add('is-set');
-    spark(xs[i], 22, [GEM[i][0], GEM[i][1], '#fff']);
-    const n = st.filter(x => x.set).length;
-    status.textContent = n < 5 ? `${n} of 5 pins set` : 'Open';
-    if (n === 5) { setTimeout(() => { if (!dead) { wantOpen = true; sound.thunk(); kick(); } }, 420); say('All five pins are at the shear line. The lock is open.'); }
-  }
-  let burst = false;
-  function spark(x, n, colors, line = 0) { const b = stick.getBoundingClientRect(); sparks(b.left + x, b.top + shear, { n, colors, line }); }
-  function relock() {
-    wantOpen = false; wantKey = false; keyM = 0; if (still) openM = 0;
-    st.forEach(x => { x.set = false; x.arrow = 0; x.kl = 84; x.dl = 84; });
-    pins.forEach(p => { p.a.g.classList.remove('is-set'); p.b.g.classList.remove('is-set'); }); burst = false;
-    status.textContent = '';
-    scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); kick();
-  }
-
-  let glide = 0;
-  function useKey() {
-    if (still) { wantKey = true; wantOpen = true; kick(); return; }
-    const from = scrollY, to = root.offsetTop + root.offsetHeight - innerHeight, t0 = performance.now(), id = ++glide;
-    const stop = () => { glide++; };
-    addEventListener('wheel', stop, { once: true, passive: true }); addEventListener('touchstart', stop, { once: true, passive: true });
-    (function go(t) {
-      if (id !== glide || dead) return;
-      const q = clamp((t - t0) / 2900, 0, 1);
-      scrollTo(0, from + (to - from) * (q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2));
-      if (q < 1) requestAnimationFrame(go);
-    })(t0);
-  }
-
-  function frame(t) {
-    raf = 0; if (dead || !pins.length) return;
-    const dt = Math.min(0.032, (t - last) / 1000 || 0.016); last = t;
-    const span = root.offsetHeight - H, p = still || span <= 0 ? 0 : clamp((scrollY - root.offsetTop) / span, 0, 1);
-    if (still) { keyM = wantKey ? 1 : 0; openM = wantOpen ? 1 : 0; }
-    else openM += ((wantOpen ? 1 : 0) - openM) * Math.min(1, dt * 4.5);
-    const inT = Math.max(ease(clamp(p / 0.5, 0, 1)), keyM), open = Math.max(ease(clamp((p - 0.56) / 0.44, 0, 1)), openM);
-    const x0 = xs[0] - gap * 0.8, keyX = x0 + (xs[4] + tipOff - x0) * inT;
-    keyG.setAttribute('transform', `translate(${keyX.toFixed(1)} 0)`);
-    let busy = Math.abs((wantOpen ? 1 : 0) - openM) > 0.002;
-
-    st.forEach((q, i) => {
-      const goal = q.c, keyLift = lift(keyX - xs[i]) / k;
-      let push = Math.max(keyLift, q.arrow);
-      if (pick && inT < 0.02 && Math.abs(pick.x - xs[i]) < pw * 0.62) push = Math.max(push, clamp((shear + A - pick.y) / k, 0, 84));
-      // key pin: carried by whatever is under it, otherwise falls on its spring
-      q.kv -= 2600 * dt; q.kl += q.kv * dt;
-      if (q.kl < push) { const hit = q.kv < -260 && push === 0; q.kl = push; q.kv = hit ? -q.kv * 0.34 : 0; }
-      if (q.set) { q.dl += (goal - q.dl) * Math.min(1, dt * 30); q.dv = 0; }
-      else { q.dv -= 3000 * dt; q.dl += q.dv * dt; if (q.dl < q.kl) { q.dl = q.kl; q.dv = Math.max(q.dv, q.kv); } }
-      if (!q.set && push > 0 && keyLift === 0) {
-        q.dwell = Math.abs(q.kl - goal) < 5 ? q.dwell + dt : 0;
-        if (q.dwell > 0.07) setPin(i);
-      }
-      if (Math.abs(q.kv) > 60 || q.kl > push + 0.3 || push > 0 && !q.set || q.dl > q.kl + 0.4 && !q.set) busy = true;
-      const P = pins[i], ky = shear + A - P.len - q.kl * k, dy = shear + A - P.len - q.dl * k - P.dLen;
-      let zig = `M0 ${P.top}`; const n = 8, len = dy - P.top;
-      for (let j = 0; j <= n; j++) zig += `L${j % 2 ? pw * 0.34 : -pw * 0.34} ${(P.top + 3 + (len - 5) * j / n).toFixed(1)}`;
-      for (const half of [P.a, P.b]) {
-        half.d.setAttribute('transform', `translate(0 ${dy.toFixed(1)})`); half.p.setAttribute('transform', `translate(0 ${ky.toFixed(1)})`); half.sp.setAttribute('d', zig);
-      }
-      const v = Math.round(q.set ? 100 : clamp(q.kl / goal, 0, 1.6) * 60);
-      if (P.v !== v && (P.b.g === document.activeElement || q.set !== P.s)) { P.v = v; P.s = q.set; P.b.g.setAttribute('aria-valuenow', Math.min(100, v)); P.b.g.setAttribute('aria-valuetext', q.set ? 'Set at the shear line' : q.kl > goal + 5 ? 'Too high' : 'Below the line'); }
-    });
-    const showPick = pick && inT < 0.02 && open < 0.05;
-    pickG.style.opacity = showPick ? 1 : 0;
-    if (showPick) pickG.setAttribute('transform', `translate(${pick.x} ${Math.max(pick.y, shear + A - R)})`);
-
-    const g = open * (Math.max(shear, H - shear) + 30);
-    topHalf.style.transform = `translate3d(0,${-g}px,0)`; botHalf.style.transform = `translate3d(0,${g}px,0)`;
-    inner.style.transform = still ? '' : `scale(${0.86 + 0.14 * open})`; inner.style.opacity = clamp(open * 1.6 - 0.2, 0, 1);
-    if ((open > 0.6) !== (prevOpen > 0.6) || !insideBox.dataset.init) { insideBox.dataset.init = 1; insideBox.inert = open <= 0.6; topHalf.inert = botHalf.inert = open > 0.6; }
-    if (prevOpen < 0.02 && open >= 0.02 && !wantOpen) sound.thunk();
-    prevOpen = open; deep?.open(open);
-    const nSet = st.filter(x => x.set).length, heat = Math.max(nSet / 5, inT > 0.97 ? 1 : 0) * 0.55 + Math.sin(Math.min(1, open * 3) * Math.PI) * 0.9;
-    seamA.style.setProperty('--glow', heat.toFixed(3)); seamB.style.setProperty('--glow', heat.toFixed(3));
-    if (open > 0.03 && !burst) { burst = true; spark(W / 2, 190, JEWELS, W); } if (open < 0.01) burst = false;
-    document.documentElement.classList.toggle('lock-open', open > 0.55);
-    if (busy && visible) kick();
-  }
-  function kick() { if (!raf && !dead) raf = requestAnimationFrame(frame); }
-
-  // Hover with a mouse picks the lock. Touch drags a pin.
-  let dragging = false;
-  const move = e => { const b = botSvg.getBoundingClientRect(); pick = { x: e.clientX - b.left, y: e.clientY - b.top }; kick(); };
-  botSvg.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && e.target.closest('.pin')) { dragging = true; botSvg.setPointerCapture(e.pointerId); move(e); } });
-  botSvg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || dragging) move(e); });
-  for (const n of ['pointerup', 'pointercancel', 'pointerleave']) botSvg.addEventListener(n, () => { dragging = false; pick = null; kick(); });
-
-  stick.addEventListener('pointermove', e => { const b = stick.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; stick.style.setProperty('--lx', x + 'px'); stick.style.setProperty('--ly', y + 'px'); deep?.aim(x / b.width * 2 - 1, 1 - y / b.height * 2); }, { passive: true });
-  const ro = new ResizeObserver(layout); ro.observe(stick);
-  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) { kick(); deep?.wake(); } else deep?.pause(); }); io.observe(root);
-  addEventListener('scroll', kick, { passive: true });
-  if (still) root.classList.add('still');
-  const soundBtn = h('button', { type: 'button', class: 'sound', 'aria-pressed': 'false', on: { click: e => { const on = sound.toggle(); e.currentTarget.setAttribute('aria-pressed', on); clear(e.currentTarget, icon(on ? 'sound' : 'mute'), on ? 'Sound on' : 'Sound off'); } } }, icon('mute'), 'Sound off');
-  botHalf.append(soundBtn);
-  return { root, useKey, destroy() { dead = true; deep?.destroy(); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); removeEventListener('scroll', kick); document.documentElement.classList.remove('lock-open'); } };
+// ---- a meter: one pin for each step, level with the line once the step is done ----
+export function pinRow(total, isSet, cls = '') {
+  const w = 14, svg = s('svg', { class: 'pinrow ' + cls, viewBox: `0 0 ${total * w} 34`, width: total * w, height: 34, 'aria-hidden': 'true' });
+  for (let i = 0; i < total; i++) svg.append(s('g', { class: isSet(i) ? 'on' : '' }, s('rect', { class: 'pr-d', x: i * w + 3, y: 4, width: 8, height: 12 }), s('path', { class: 'pr-k', d: `M${i * w + 3} 18h8v${5 + ((i * 7) % 4) * 2}l-2.500 4h-3l-2.500-4z` })));
+  svg.append(s('rect', { class: 'pr-l', x: 0, y: 16.4, width: total * w, height: 1.2 }));
+  return svg;
 }
 
-// The small lock used as a progress meter: one pin per step.
-export function pinRow(total, isSet, cls = '') {
-  const w = 14, n = total;
-  const svg = s('svg', { class: 'pinrow ' + cls, viewBox: `0 0 ${n * w} 34`, width: n * w, height: 34, 'aria-hidden': 'true' });
-  for (let i = 0; i < n; i++) {
-    const on = isSet(i), L = 9 + ((i * 7) % 4) * 2;
-    const g = s('g', { class: on ? 'on' : '' }, s('rect', { class: 'pr-d', x: i * w + 3, y: 5, width: 8, height: 11 }), s('path', { class: 'pr-k', d: `M${i * w + 3} 18h8v${L - 4}l-2.500 4h-3l-2.500-4z` }));
-    svg.append(g);
+// ---- the lock ----
+// A key can be cut to one of ten heights under each pin. A pin is right when the joint
+// between its two halves is on the shear line. The first three locks hold a pin that is
+// right, which is the flaw a lock pick uses. The last one is repaired and does not.
+const HEIGHTS = 10;
+const LOCKS = [
+  { id: 'door', name: 'Front door', cuts: [4, 7, 2, 6, 3], loose: 1 },
+  { id: 'cheap', name: 'Cheap padlock', cuts: [5, 2, 7, 4], loose: 3 },
+  { id: 'long', name: 'Longer key', cuts: [3, 7, 5, 2, 6, 4], loose: 1 },
+  { id: 'fixed', name: 'Repaired lock', cuts: [5, 2, 7, 3, 6], loose: 1, quiet: true },
+];
+const num = n => n.toLocaleString('en');
+const times = n => `${num(n)} lift${n === 1 ? '' : 's'}`;
+
+export function lockBench() {
+  let lock, loose, pins = [], lifts = 0, open = '', key = null; // how the lock is
+  let W = 0, H = 0, line = 0, step = 12, xs = [], tip = 0, driver = 0, pw = 30, col = 60, roof = 12, parts = [], keyG, bandR; // how it is drawn
+  let raf = 0, last = 0, dead = false; const held = new Map();
+
+  const nSet = () => pins.filter(p => p.set).length;
+  const tries = () => Math.ceil(HEIGHTS / loose); // each try covers `loose` of the ten heights
+  const sealed = () => !!lock.quiet && !open;
+
+  // ---- rules ----
+  // Near the line a pin clicks, and rests there for a little extra travel. That click is what
+  // a lock pick feels for. The repaired lock never clicks.
+  function raise(p, raw) {
+    const near = loose / 2, hold = Math.max(14 / step, loose), max = Math.min(HEIGHTS + 2, p.cut + roof); raw = clamp(raw, 0, max + hold);
+    p.on = !lock.quiet && raw >= p.cut - near && raw - hold <= p.cut + near;
+    p.h = lock.quiet || raw < p.cut - near ? Math.min(raw, max) : raw <= p.cut + hold ? p.cut : raw - hold;
+    if (p.h > 0.1 && !p.counted) { p.counted = true; lifts++; }
+    if (pins.every(q => Math.abs(q.h - q.cut) <= near + 0.01)) unlock('hand');
   }
-  svg.append(s('rect', { class: 'pr-l', x: 0, y: 16.4, width: n * w, height: 1.2 }));
-  return svg;
+  function letGo(i) {
+    const p = pins[i]; p.held = p.counted = false; p.v = 0;
+    if (p.on && !open) { p.set = true; p.h = p.cut; p.on = false; say(`Pin ${i + 1} stays up. ${nSet()} of ${pins.length} set.`); }
+    paint(); kick();
+  }
+  function unlock(how) { open = how; for (const p of pins) { p.set = true; p.on = p.held = p.counted = false; p.h = p.cut; } held.clear(); say('The lock is open.'); paint(); }
+  function choose(l) { lock = l; loose = l.loose; key = null; open = ''; lifts = 0; held.clear(); pins = l.cuts.map(cut => ({ cut, h: 0, v: 0, set: false, on: false, held: false, counted: false })); draw(); paint(); }
+  function turnKey() {
+    for (const p of pins) { p.set = p.on = p.held = false; p.v = 0; }
+    open = ''; held.clear(); key = key ? null : { s: 0, t: 0 }; paint(); kick();
+  }
+
+  // ---- time ----
+  function kick() { if (!raf && !dead) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  function tick(now) {
+    raf = 0; if (dead) return; const dt = Math.min(0.04, (now - last) / 1000 || 0.016), still = reduced(); last = now; let busy = false;
+    if (key && key.t < 1) { key.s = still ? 1 : Math.min(1, key.s + dt / 1.1); key.t = key.s < 0.5 ? 2 * key.s ** 2 : 1 - 2 * (1 - key.s) ** 2; busy = true; }
+    pins.forEach((p, i) => {
+      if (p.held || p.set) return; const floor = key ? edge(keyX() - xs[i]) / step : 0;
+      if (p.h > floor) { p.v += 230 * dt; p.h = still ? floor : Math.max(floor, p.h - p.v * dt); } else { p.h = floor; p.v = 0; }
+      if (p.h > floor) busy = true;
+    });
+    if (key && key.t >= 1 && !open) unlock('key'); else place();
+    if (busy) kick();
+  }
+
+  // ---- drawing ----
+  const svg = s('svg', { class: 'lk-svg', role: 'group', 'aria-label': 'The lock, cut open. Use the up and down arrow keys to lift a pin.' });
+  const tag = h('span', { class: 'lk-tag', 'aria-hidden': 'true' }, 'Drag me'), state = h('span', { class: 'chip lk-state' });
+  const plot = h('div', { class: 'lk-plot' }, svg, h('span', { class: 'chip lk-top' }, 'Housing. This half never moves.'), h('span', { class: 'chip lk-bot' }, 'Plug. The key turns this half.'), h('span', { class: 'chip lk-tip' }, 'Drag a circle up to the line'), state, tag);
+  const keyX = () => { const from = xs[0] - col, to = xs.at(-1) + col * 0.55; return from + (to - from) * key.t; };
+
+  // Height of the key's edge at a distance u back from its tip.
+  function edge(u) {
+    if (u <= 0) return 0; const end = xs.at(-1) + col * 0.55; let v = step * 9.4;
+    xs.forEach((x, i) => { v = Math.min(v, pins[i].cut * step + Math.max(0, Math.abs(u - (end - x)) - pw * 0.2) * 1.2); });
+    return Math.min(v, u * 1.1);
+  }
+  function draw() {
+    W = plot.clientWidth; H = plot.clientHeight; if (!W || !H) return;
+    const n = pins.length, wide = W > 640, left = wide ? 128 : 0;
+    line = Math.round(H * 0.53); step = clamp(Math.min((line - 72) / 15, (H - line - 88) / 9), 6, 16);
+    col = clamp((W - left - (wide ? 56 : 24)) / n, 40, 150); pw = clamp(col * 0.36, 20, 48);
+    xs = pins.map((_, i) => left + (W - left - col * n) / 2 + col * (i + 0.5));
+    tip = line + step * 9 + 26; driver = step * 7.6 + 8; roof = (line - 60 - driver) / step; const way = tip - step * 9.4 - 4;
+    plot.style.setProperty('--line', line + 'px'); plot.classList.toggle('wide', wide); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); clear(svg);
+
+    for (const x of xs) svg.append(s('path', { class: 'lk-bore', d: `M${x - pw / 2 - 4} ${way}V48H${x + pw / 2 + 4}V${way}` }));
+
+    // The key: a blade with one cut under each pin, and a round bow with a hole in it.
+    const len = xs.at(-1) - xs[0] + col * 1.3, r = 64, bow = -len - r * 0.8, pts = [];
+    for (let u = 0; u <= len; u += 3) pts.push(`${(-u).toFixed(1)} ${(tip - edge(u)).toFixed(1)}`);
+    keyG = s('g', { class: 'lk-key' }, s('path', { d: `M${pts.join('L')}L${-len} ${tip + 30}L-12 ${tip + 30}L0 ${tip}Z` }), s('path', { 'fill-rule': 'evenodd', d: `M${bow - r} ${tip - 10}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0zM${bow - 34} ${tip - 10}a13 13 0 1 0 26 0a13 13 0 1 0-26 0z` }), s('path', { class: 'lk-groove', d: `M${-len} ${tip + 14}H${-col * 0.4}` }));
+    svg.append(keyG);
+
+    parts = pins.map((p, i) => {
+      const long = tip - line - p.cut * step, spring = s('path', { class: 'lk-spring' }), top = s('rect', { class: 'lk-driver', x: -pw / 2, width: pw, height: driver, rx: 2 });
+      const low = s('path', { class: 'lk-low', d: `M${-pw / 2} 0H${pw / 2}V${long - pw * 0.42}L${pw * 0.13} ${long}H${-pw * 0.13}L${-pw / 2} ${long - pw * 0.42}Z` });
+      const body = s('g', { class: 'lk-pin', 'data-pin': i, transform: `translate(${xs[i]} 0)` }, s('rect', { class: 'lk-col', x: -col / 2, y: 40, width: col, height: tip - 30 }), spring, top, low); svg.append(body); return { body, spring, top, low };
+    });
+    bandR = s('rect', { class: 'lk-band', x: 0, width: W }); svg.append(bandR, s('rect', { class: 'lk-line', x: 0, y: line - 1.5, width: W, height: 3 }));
+    parts.forEach((q, i) => {
+      q.grip = s('g', { class: 'lk-grip', role: 'slider', tabindex: 0, 'data-pin': i, 'aria-label': `Pin ${i + 1}`, 'aria-orientation': 'vertical', 'aria-valuemin': 0, 'aria-valuemax': HEIGHTS + 2 }, s('circle', { class: 'lk-hit', r: clamp(col / 2, 22, 28) }), s('circle', { class: 'lk-ring', r: 13 }), s('circle', { class: 'lk-dot', r: 7.5 })); svg.append(q.grip);
+    });
+    place();
+  }
+  // Put everything where it is now.
+  function place() {
+    if (!parts.length) return; const shut = sealed();
+    keyG.style.display = key ? '' : 'none'; if (key) keyG.setAttribute('transform', `translate(${keyX().toFixed(1)} 0)`);
+    pins.forEach((p, i) => {
+      const q = parts[i], joint = line + (p.cut - p.h) * step, up = joint - driver, on = !shut && (p.set || p.on);
+      q.top.setAttribute('y', up.toFixed(1)); q.top.setAttribute('height', driver + (shut ? 3 : 0)); q.low.setAttribute('transform', `translate(0 ${joint.toFixed(1)})`);
+      let z = 'M0 48'; for (let j = 0; j <= 7; j++) z += `L${j % 2 ? pw * 0.3 : -pw * 0.3} ${(50 + (up - 53) * j / 7).toFixed(1)}`; q.spring.setAttribute('d', z + `L0 ${up.toFixed(1)}`);
+      q.grip.setAttribute('transform', `translate(${xs[i]} ${(shut ? line + (5.5 - p.h) * step : joint).toFixed(1)})`); q.grip.classList.toggle('is-set', on);
+      q.grip.setAttribute('aria-valuenow', Math.round(p.h)); q.grip.setAttribute('aria-valuetext', shut ? `Lifted ${Math.round(p.h)}. The lock gives nothing away.` : on ? 'On the line' : p.h < p.cut ? 'Below the line' : 'Above the line');
+    });
+    bandR.setAttribute('y', line - loose * step / 2); bandR.setAttribute('height', loose * step);
+    const hint = !lifts && !key && !open; plot.classList.toggle('hint', hint); plot.classList.toggle('is-open', !!open); plot.classList.toggle('is-sealed', shut); state.textContent = open ? 'Open' : 'Shear line';
+    if (hint) { tag.style.left = xs[0] - pw / 2 - 12 + 'px'; tag.style.top = line + (shut ? 5.5 : pins[0].cut) * step + 'px'; }
+  }
+
+  // ---- hands ----
+  svg.addEventListener('pointerdown', e => {
+    const g = e.target.closest('[data-pin]'); if (!g || key || open || e.button) return;
+    if (e.pointerType !== 'mouse' && !e.target.closest('.lk-grip')) return; // a finger anywhere else scrolls the page
+    const i = +g.dataset.pin, p = pins[i]; svg.setPointerCapture(e.pointerId);
+    held.set(e.pointerId, { i, y: e.clientY, from: p.h }); p.held = true; p.set = false; plot.classList.add('is-held'); paint();
+  });
+  svg.addEventListener('pointermove', e => { const d = held.get(e.pointerId); if (!d) return; raise(pins[d.i], d.from + (d.y - e.clientY) / step); place(); });
+  for (const t of ['pointerup', 'pointercancel']) svg.addEventListener(t, e => { const d = held.get(e.pointerId); held.delete(e.pointerId); if (!held.size) plot.classList.remove('is-held'); if (d) letGo(d.i); });
+  svg.addEventListener('touchstart', e => { if (e.target.closest('.lk-grip') && !key && !open) e.preventDefault(); }, { passive: false });
+  svg.addEventListener('keydown', e => {
+    const g = e.target.closest('.lk-grip'), d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (!g || !d) return; e.preventDefault();
+    const i = +g.dataset.pin, p = pins[i]; if (key || open || p.set) return; p.held = true; raise(p, Math.round(p.h) + d); if (p.on) letGo(i); else if (!open) paint();
+  });
+  svg.addEventListener('focusout', e => { const g = e.target.closest?.('.lk-grip'); if (!g) return; const i = +g.dataset.pin; if (pins[i]?.held && ![...held.values()].some(x => x.i === i)) letGo(i); });
+
+  // ---- the panel ----
+  const tPins = h('dt'), nPins = h('dd', { class: 'big' }), nKeys = h('dd'), nOne = h('dd'), nLifts = h('dd'), text = h('p', { class: 'lk-say' }), out = h('output');
+  const useKey = h('button', { type: 'button', class: 'btn', 'data-act': 'use-key', on: { click: turnKey } });
+  const range = h('input', { type: 'range', min: 1, max: 5, step: 1, 'data-act': 'loose', on: { input: () => { loose = +range.value; paint(); } } });
+  const seg = LOCKS.map(l => h('button', { type: 'button', 'data-act': 'lock-' + l.id, on: { click: () => choose(l) } }, l.name));
+  const panel = h('div', { class: 'lk-panel' },
+    h('dl', { class: 'stats' }, h('div', {}, tPins, nPins), h('div', {}, h('dt', {}, 'Keys left to try'), nKeys), h('div', {}, h('dt', {}, 'One pin at a time'), nOne), h('div', {}, h('dt', {}, 'Your lifts'), nLifts)),
+    text, h('div', { class: 'row' }, useKey, h('button', { type: 'button', class: 'btn quiet', 'data-act': 'lock-reset', on: { click: () => choose(lock) } }, 'Reset')),
+    h('label', { class: 'rng' }, h('span', {}, 'How loose the lock is'), out, range),
+    h('div', { class: 'segs two', role: 'group', 'aria-label': 'Which lock' }, seg));
+
+  function words() {
+    const all = num(tries() ** pins.length), one = tries() * pins.length, n = nSet();
+    if (open === 'key') return lock.quiet ? 'The owner still gets in. That is how you test a repair: the attack stops, and the right key keeps working.' : 'The right key lifts every pin to the line at once. Nothing crosses the line any more, so the plug can turn.';
+    if (open && lock.quiet) return `You guessed the whole key at once. The chance of that was one in ${all}.`;
+    if (open) return `Open, in ${times(lifts)}. Guessing whole keys could have taken ${all} tries. One pin at a time takes ${one} at most, because the lock tells you when each pin is right.`;
+    if (lock.quiet) return lifts > 2 ? `Nothing stays up, so nothing adds up. After ${times(lifts)} there are still ${all} keys to try.` : 'This lock is repaired. A pin that is right feels the same as one that is wrong, and it drops when you let go. You learn nothing until the whole key is right.';
+    if (n) return `It stayed up. The lock just told you part of the key, so you never have to guess that part again. ${pins.length - n} to go.`;
+    if (lock.id === 'long') return `One more pin means ten times as many keys, so it looks far stronger. But picked one pin at a time, it still falls in ${one} tries at most.`;
+    if (lock.id === 'cheap') return 'Fewer pins and a loose fit, so a pin that is nearly right is good enough. That is why cheap padlocks are so easy to pick.';
+    return 'Every pin is cut in two. Lift each one until all the blue is above the line and all the orange is below it. When a pin is right, the lock holds it for you.';
+  }
+  function paint() {
+    const n = nSet(); tPins.textContent = open ? 'The lock' : 'Pins set'; nPins.textContent = open ? 'Open' : `${n} of ${pins.length}`; nKeys.textContent = num(open ? 1 : tries() ** (pins.length - (lock.quiet ? 0 : n)));
+    nOne.textContent = lock.quiet ? 'no use' : `${tries() * pins.length} at most`; nLifts.textContent = lifts; text.textContent = words(); useKey.textContent = key ? 'Take the key out' : 'Use the key';
+    range.value = loose; range.setAttribute('aria-valuetext', `${loose} of 5`); out.textContent = `${loose} of 5`; seg.forEach((b, i) => b.setAttribute('aria-pressed', LOCKS[i] === lock)); place();
+  }
+
+  const ro = new ResizeObserver(() => { if (plot.clientWidth !== W || plot.clientHeight !== H) draw(); }); ro.observe(plot);
+  choose(LOCKS[0]);
+  return { root: h('div', { class: 'lk' }, plot, panel), destroy() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); } };
 }
