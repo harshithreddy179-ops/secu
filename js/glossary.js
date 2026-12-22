@@ -116,5 +116,9 @@ export const TERMS = {
   'graphql': "A query language for APIs where the client asks one endpoint for exactly the fields it wants. Flexible, and easy to under-protect.",
   'prototype pollution': "A JavaScript attack that writes to the shared parent object through a key like __proto__, changing every object at once.",
   'debugger': "A tool that runs a program while letting you pause it, step through instructions, and read or change memory and registers.",
+  'padding oracle': "A server that reveals whether a decrypted message had valid padding. That single yes/no lets an attacker decrypt the message without the key.",
+  'length extension': "An attack on hash(secret+message) MACs: knowing the hash and the message length, an attacker appends data and forges a valid hash without the secret.",
+  'side channel': "A leak through how a system behaves rather than what it returns: timing, power use, sound or cache effects can reveal a secret.",
+  'cbc': "Cipher Block Chaining: an AES mode where each block is XORed with the previous ciphertext block before encryption. Needs padding, and is vulnerable to padding oracles if decryption is unauthenticated.",
   'xss': "Cross-site scripting. Getting your own script to run in someone else's view of a site.",
 };

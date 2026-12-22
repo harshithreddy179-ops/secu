@@ -17,6 +17,7 @@ export const MODULES = [
   { n: 15, file: '15-binary', title: 'Binary exploitation', level: 'Advanced', needs: [5, 8], blurb: 'Assembly, stack and heap, overflows, format strings, ROP, and what stops them.' },
   { n: 14, file: '14-web-state', title: 'Advanced web: protocols and state', level: 'Advanced', needs: [6, 7], blurb: 'Smuggling, cache poisoning, races, prototype pollution, JWT, OAuth and GraphQL.' },
   { n: 16, file: '16-reversing', title: 'Reverse engineering', level: 'Advanced', needs: [15], blurb: 'Static and dynamic analysis with Ghidra, objdump and GDB.' },
+  { n: 19, file: '19-crypto-attacks', title: 'Attacking cryptography', level: 'Advanced', needs: [7], blurb: 'Padding oracles, nonce reuse, length extension, weak RSA and timing side channels.' },
 ];
 export const CORE = MODULES.slice(0, 12);
 export const needsText = m => m.needs.length ? `Do module${m.needs.length > 1 ? 's' : ''} ${m.needs.join(', ').replace(/, (\d+)$/, ' and $1')} first.` : 'No knowledge needed.';
