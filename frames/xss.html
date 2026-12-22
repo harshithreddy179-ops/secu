@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>XSS practice page</title>
+<!-- Loaded only inside <iframe sandbox="allow-scripts">. It has no origin, no
+     cookies and no network. alert() is replaced so the lab can see it fire. -->
+<script>
+window.alert = window.confirm = window.prompt = function (m) {
+  parent.postMessage({ shearline: 'alert', text: String(m).slice(0, 80) }, '*');
+};
+window.addEventListener('message', function (e) {
+  if (e.source !== parent || typeof e.data !== 'string') return;
+  document.open(); document.write(e.data); document.close();
+  setTimeout(function () { parent.postMessage({ shearline: 'done' }, '*'); }, 120);
+});
+parent.postMessage({ shearline: 'ready' }, '*');
+</script>
+</head>
+<body></body>
+</html>

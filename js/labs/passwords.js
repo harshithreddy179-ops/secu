@@ -1,0 +1,39 @@
+import { h, clear } from '../dom.js';
+import { answerForm, choices } from './index.js';
+
+export const span = x => { for (const [n, t] of [[31557600, 'year'], [86400, 'day'], [3600, 'hour'], [60, 'minute'], [1, 'second']]) if (x >= n) { const v = x / n; const r = v >= 1e6 ? v.toExponential(1).replace('e+', ' × 10^') : v >= 100 ? Math.round(v).toLocaleString('en') : v.toFixed(1); return `${r} ${t}s`; } return 'less than a second'; };
+const HASH = [['fast', 'Fast hash (such as SHA-256)', 1e10], ['bcrypt', 'bcrypt, cost 10', 1e4], ['argon', 'Argon2id, 19 MiB', 1e3]];
+const ALPHA = [['26', 'a-z', 26], ['36', 'a-z and 0-9', 36], ['62', 'a-z, A-Z, 0-9', 62], ['95', 'every key on the keyboard', 95]];
+const LEAK = [['asha', 'tiger2024'], ['ben', 'sunshine1'], ['cleo', 'x9!vLq2#rT'], ['dev', 'sunshine1'], ['esha', 'cricket11']];
+const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
+
+export default {
+  steps: [
+    { title: 'How long does the list last?', brief: 'A site stored passwords with a **fast hash**, and the list was stolen. The thief guesses offline, with no lockout to stop them.\n\nAssume 10 billion guesses a second. That is a round number for this exercise; real speed depends on the hardware and the hash. About how many **minutes** does it take to try every 8-character password made of a-z and 0-9?', hints: ['Each of the 8 places has 36 choices: 36 × 36 × ... eight times.', '36⁸ is about 2.82 × 10¹². Divide by 10¹⁰ guesses a second.', 'About 282 seconds.'], solution: '36⁸ ÷ 10¹⁰ ≈ 282 seconds, which is about **4.7** minutes.', answer: [['fill', 'answer', '4.7'], ['click', 'answer-go']], wrong: [['fill', 'answer', '282'], ['click', 'answer-go']] },
+    { title: 'Twins in the table', brief: 'Here is part of the stolen table. The hashes have no **salt**, which is a random value stored beside each password and mixed into its hash.\n\nWho has the same password as Ben? You do not need to crack anything.', hints: ['The same input always gives the same hash.', "Compare Ben's hash with the others.", 'Two rows match exactly.'], solution: '**dev**. The hashes are identical.', answer: [['fill', 'answer', 'dev'], ['click', 'answer-go']], wrong: [['fill', 'answer', 'cleo'], ['click', 'answer-go']] },
+    { title: 'Slow, but not too slow', brief: 'bcrypt has a **cost**. Adding 1 doubles the work, for you and for the thief.\n\nIn this exercise, cost 10 takes your server 60 ms and lets the thief try 10,000 guesses a second. Pick a cost where a login stays **under 250 ms** and trying every password from step 1 takes **over 30 years**.', hints: ['Each step up doubles the login time: 60, 120, 240...', 'At cost 10 the search takes about 9 years.', 'Cost 12.'], solution: 'Cost **12**: 240 ms for a login, about 36 years for the thief.', answer: [['fill', 'cost', '12'], ['click', 'cost-go']], wrong: [['fill', 'cost', '14'], ['click', 'cost-go']] },
+    { title: 'Choose what to ship', repair: true, brief: 'You are rebuilding the sign-up code. Which line should store the password?', hints: ['Encryption can be reversed by whoever has the key. Hashing cannot.', 'A salt stops shared work between users, but a fast hash is still fast.', 'You want slow, salted and memory-hungry.'], solution: '`argon2.hash(password, { type: argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 })`', answer: [['click', 'argon']], wrong: [['click', 'salted']] },
+  ],
+  mount(ctx) {
+    const p = h('div', { class: 'panel' }); ctx.bench.append(p);
+    const V = [
+      () => {
+        const len = h('input', { type: 'range', min: 4, max: 16, value: 6, 'aria-label': 'Length', on: { input: () => paint() } }), al = h('select', { 'aria-label': 'Characters', on: { change: () => paint() } }, ALPHA.map(([v, t]) => h('option', { value: v }, t))), n = h('output'), out = h('div', { class: 'race' });
+        const paint = () => { n.textContent = len.value; const N = (+al.value) ** +len.value; clear(out, HASH.map(([k, t, r]) => { const x = N / r; const bar = h('i'); bar.style.inlineSize = Math.min(100, Math.max(1, (Math.log10(x + 1) / 14) * 100)) + '%'; return h('div', {}, h('span', {}, t), h('b', {}, bar), h('em', {}, span(x))); })); };
+        paint(); return [h('p', { class: 'lbl' }, 'Time to try every password'), h('label', { class: 'rng' }, 'Length ', n, len), h('label', { class: 'rng' }, 'Characters', al), out, h('p', { class: 'dim' }, 'Bars use a log scale. Speeds are round numbers chosen for this exercise. Common words fall much sooner, because thieves try those first.'), answerForm({ label: 'Minutes', onSubmit: v => { const x = parseFloat(v); x >= 4.4 && x <= 5.01 ? ctx.pass('Under five minutes for every such password on the list at once.') : ctx.no(x > 200 && x < 300 ? 'That is seconds. The question asks for minutes.' : 'Not close enough. Work out 36⁸, divide by 10¹⁰, then by 60.'); } })];
+      },
+      () => {
+        const body = h('tbody'), box = h('input', { type: 'checkbox', on: { change: () => paint() } });
+        const paint = async () => { const rows = await Promise.all(LEAK.map(async ([u, w]) => { const salt = box.checked ? [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(16).padStart(2, '0')).join('') : ''; return h('tr', {}, h('td', {}, u), h('td', {}, salt || 'none'), h('td', { class: 'mono' }, await sha(salt + w))); })); clear(body, rows); };
+        paint(); return [h('div', { class: 'tbl' }, h('table', {}, h('thead', {}, h('tr', {}, ['User', 'Salt', 'SHA-256 (first 24)'].map(x => h('th', { scope: 'col' }, x)))), body)), h('label', { class: 'tick' }, box, h('span', {}, 'See the same table with salts')), answerForm({ label: "Same password as Ben", onSubmit: v => v.toLowerCase() === 'dev' ? ctx.pass('Crack one and you have both. With salts, equal passwords get different hashes.') : ctx.no('Their hashes differ, so their passwords differ.') })];
+      },
+      () => {
+        const r = h('input', { type: 'range', min: 6, max: 16, value: 8, 'data-act': 'cost', 'aria-label': 'Cost', on: { input: () => paint() } }), n = h('output'), out = h('dl', { class: 'facts' }), f = () => ({ ms: 60 * 2 ** (r.value - 10), sec: 36 ** 8 / (1e4 / 2 ** (r.value - 10)) });
+        const paint = () => { const x = f(); n.textContent = r.value; clear(out, h('dt', {}, 'One login'), h('dd', { class: x.ms < 250 ? 'ok' : 'no' }, `${x.ms < 10 ? x.ms.toFixed(1) : Math.round(x.ms)} ms`), h('dt', {}, 'Full search'), h('dd', { class: x.sec > 30 * 31557600 ? 'ok' : 'no' }, span(x.sec))); };
+        paint(); return [h('label', { class: 'rng' }, 'Cost ', n, r), out, h('button', { type: 'button', class: 'btn', 'data-act': 'cost-go', on: { click: () => { const x = f(); x.ms >= 250 ? ctx.no('Logins are too slow. Busy sites would struggle, and attackers could use that to overload you.') : x.sec <= 30 * 31557600 ? ctx.no('The thief finishes too soon.') : ctx.pass('A quarter of a second nobody notices, and decades for the thief.'); } } }, 'Use this cost')];
+      },
+      () => [choices([{ id: 'sha', code: 'sha256(password)' }, { id: 'salted', code: 'sha256(salt + password)' }, { id: 'aes', code: 'aesEncrypt(password, SITE_KEY)' }, { id: 'argon', code: 'argon2.hash(password, { type: argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 })' }], c => c.id === 'argon' ? ctx.pass('Argon2id needs memory for each guess, which is what graphics cards are short of. OWASP lists these as minimum settings. The library adds the salt for you.') : ctx.no({ sha: 'Fast and unsalted. That is the table you just read.', salted: 'The salt helps, but it is still billions of guesses a second.', aes: 'Whoever steals the key gets every password back at once.' }[c.id]))],
+    ];
+    return { step: i => clear(p, V[i]()) };
+  },
+};
