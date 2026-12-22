@@ -13,6 +13,7 @@ export const MODULES = [
   { n: 10, file: '10-bounty', title: 'Bug bounty', level: 'Intermediate', needs: [6], blurb: 'Scope, method, triage, reports and disclosure.' },
   { n: 11, file: '11-range', title: 'Practice range', level: 'Intermediate', needs: [6], blurb: 'Every lab in one place, and how to practise with them.' },
   { n: 12, file: '12-pro', title: 'Going pro', level: 'Intermediate', needs: [6], blurb: 'Choosing a path, proving it, and the first 12 months.' },
+  { n: 13, file: '13-web-server', title: 'Advanced web: the server', level: 'Advanced', needs: [6], blurb: 'SSRF to cloud keys, template injection, deserialization and XXE.' },
 ];
 export const CORE = MODULES.slice(0, 12);
 export const needsText = m => m.needs.length ? `Do module${m.needs.length > 1 ? 's' : ''} ${m.needs.join(', ').replace(/, (\d+)$/, ' and $1')} first.` : 'No knowledge needed.';

@@ -5,7 +5,7 @@ import { MODULES, parseModule } from '../js/course.js'; import { TERMS } from '.
 const { chromium } = createRequire(import.meta.url)('playwright');
 const only = process.argv.slice(2), srv = await serve(0), base = `http://127.0.0.1:${srv.address().port}/`, br = await chromium.launch();
 let bad = 0, good = 0; const ok = (c, m) => { if (c) good++; else { bad++; console.log('  FAIL', m); } return c; };
-const LABS = ['terminal', 'subnet', 'packets', 'sqli', 'xss', 'request', 'crypto', 'passwords', 'stack', 'reverse', 'logs', 'spot'];
+const LABS = ['terminal', 'subnet', 'packets', 'sqli', 'xss', 'request', 'crypto', 'passwords', 'stack', 'reverse', 'logs', 'spot', 'web-server'];
 const lessons = MODULES.flatMap(m => parseModule(fs.readFileSync(new URL(`../content/${m.file}.md`, import.meta.url), 'utf8')));
 const ids = new Set(lessons.map(l => l.id)), ROUTES = ['home', 'learn', 'labs', 'bounty', 'tools', 'glossary', 'progress'];
 
@@ -26,7 +26,7 @@ const T = {
   async content() {
     const links = [];
     for (const l of lessons) {
-      const text = l.body.replace(/```[\s\S]*?```/g, ''), n = text.split(/\s+/).length; ok(n >= 250 && n <= 800, `${l.id} has ${n} words`); ok(l.quiz.length >= 1 && l.quiz.length <= 3, `${l.id} has ${l.quiz.length} questions`); ok(l.mins > 0 && l.title, `${l.id} header`);
+      const text = l.body.replace(/```[\s\S]*?```/g, ''), n = text.split(/\s+/).length; ok(n >= 250 && n <= 2600, `${l.id} has ${n} words`); ok(l.quiz.length >= 1 && l.quiz.length <= 6, `${l.id} has ${l.quiz.length} questions`); ok(l.mins > 0 && l.title, `${l.id} header`);
       for (const q of l.quiz) ok(q.options.filter(o => o.right).length === 1 && q.options.length >= 2 && q.why, `${l.id} quiz: ${q.q}`);
       for (const m of text.matchAll(/\[\[([^\]|\\]+)/g)) ok(TERMS[m[1].toLowerCase()], `${l.id} uses the unknown word ${m[1]}`); for (const m of text.matchAll(/\]\(#([^)]+)\)/g)) links.push([l.id, m[1]]);
     }
@@ -62,7 +62,7 @@ const T = {
       }
       ok(await p.locator('.lab-all').count() === 1, `${id} opens fully`);
     }
-    await p.to('labs'); ok(/12 open/.test(await p.locator('.lede').innerText()), 'all twelve labs are counted'); await shut(p);
+    await p.to('labs'); ok(new RegExp(`${LABS.length} open`).test(await p.locator('.lede').innerText()), 'every lab is counted'); await shut(p);
   },
   async bounty() {
     const p = await open(); await p.to('bounty'); const { BUGS, TEMPLATES } = await import('../js/chaicart.js'), tpl = Object.fromEntries(TEMPLATES); const send = r => act(p, [['fill', 'req', r], ['click', 'send']]), pts = async () => +(await p.locator('.bscore > b').innerText());

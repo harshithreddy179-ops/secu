@@ -1,0 +1,17 @@
+# Every port is bound to 127.0.0.1, so nothing here is reachable from the
+# network. The targets are deliberately vulnerable. Never deploy them anywhere
+# public, and never put them on Vercel (the range/ folder is in .vercelignore).
+services:
+  app:
+    build: .
+    command: python app.py
+    ports:
+      - "127.0.0.1:8013:8013"   # the vulnerable web app, local only
+    networks: [labnet]
+  metadata:
+    build: .
+    command: python meta.py
+    networks: [labnet]          # no host port: only 'app' can reach it, like a real metadata service
+networks:
+  labnet:
+    driver: bridge

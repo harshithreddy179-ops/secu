@@ -105,5 +105,8 @@ export const TERMS = {
   'virtual machine': 'A whole computer simulated inside another. Often shortened to VM.',
   'vulnerability': 'A weakness that someone could use to cause harm.',
   'xor': 'An operation on bits: the result is 1 when the two inputs differ. Doing it twice undoes it.',
+  'ssti': "Server-side template injection. User text becomes part of a page template, so the template engine runs it, often as code on the server.",
+  'deserialization': "Turning stored or sent bytes back into an object. With a code-capable format and untrusted bytes, it can run an attacker's code.",
+  'xxe': "XML external entity injection. A crafted XML document makes the parser read files or fetch URLs the attacker chooses.",
   'xss': "Cross-site scripting. Getting your own script to run in someone else's view of a site.",
 };

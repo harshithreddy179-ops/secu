@@ -18,11 +18,12 @@ export const LABS = [
   { id: 'reverse', title: 'Reverse a checker', steps: 4, mins: 30, lesson: 'sys-reverse', line: 'Step a tiny processor and work out the serial it wants.' },
   { id: 'logs', title: 'Log hunt', steps: 6, mins: 25, lesson: 'def-logs', line: 'Two log files. One of the visitors was not welcome.' },
   { id: 'spot', title: 'Spot the bug', steps: 4, mins: 25, lesson: 'code-reading', line: 'Ten snippets. Click the line you would not merge.' },
+  { id: 'web-server', title: 'The server as a weapon', steps: 6, mins: 40, lesson: 'web-ssrf', line: 'SSRF, template injection and XXE against one toy app, then lock it down.' },
 ];
 const LOAD = {
   terminal: () => import('./terminal.js'), subnet: () => import('./subnet.js'), packets: () => import('./packets.js'), sqli: () => import('./sqli.js'),
   xss: () => import('./xss.js'), request: () => import('./request.js'), crypto: () => import('./crypto.js'), passwords: () => import('./passwords.js'),
-  stack: () => import('./stack.js'), reverse: () => import('./reverse.js'), logs: () => import('./logs.js'), spot: () => import('./spot.js'),
+  stack: () => import('./stack.js'), reverse: () => import('./reverse.js'), logs: () => import('./logs.js'), spot: () => import('./spot.js'), 'web-server': () => import('./web-server.js'),
 };
 export const lab = id => LABS.find(l => l.id === id);
 export const labDone = id => P.labSteps(id).length >= lab(id).steps;

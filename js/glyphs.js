@@ -13,6 +13,7 @@ const G = {
   stack: () => [r(38, 20, 64, 16, 'ln'), r(38, 40, 64, 16, 'ln'), r(38, 60, 64, 16, 'f a'), r(38, 80, 64, 16, 'f'), p('M118 92V28m-7 9l7-9 7 9', 'red b')],
   reverse: () => [s('circle', { cx: 70, cy: 60, r: 18, class: 'ln' }), s('circle', { cx: 70, cy: 60, r: 6, class: 'f' }), p('M70 22v14M70 84v14M32 60h14M94 60h14M43 33l10 10M87 77l10 10M97 33L87 43M53 77L43 87', 'ln a')],
   logs: () => [0, 1, 2, 3, 4, 5].map(i => r(14, 22 + i * 13, [90, 70, 104, 60, 96, 80][i], 6, i === 3 ? 'red-f a' : 'd')).concat(p('M84 61l8 0m-4-4l4 4-4 4', 'red')),
+  'web-server': () => [r(40, 20, 64, 16, 'ln'), r(40, 40, 64, 16, 'ln'), r(40, 60, 64, 16, 'ln'), s('circle', { cx: 24, cy: 48, r: 7, class: 'f a' }), p('M31 48h9', 'red a'), p('M104 32h24m-9-7l9 7-9 7', 'red b')],
   spot: () => [0, 1, 2, 3, 4].map(i => r(26, 24 + i * 16, [60, 84, 72, 90, 44][i], 7, 'd')).concat(r(14, 51, 112, 17, 'ln a'), p('M14 59h6', 'red')),
 };
 export const glyph = id => s('svg', { class: 'glyph g-' + id, viewBox: '0 0 140 118', 'aria-hidden': 'true' }, G[id]());
