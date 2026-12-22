@@ -32,7 +32,7 @@ low addresses
 high addresses
 ```
 
-Seven letters and the closing zero fit. Sixteen letters fill `name` and the saved pointer. More than that changes the return address. When `greet` ends, the processor jumps to whatever is written there. If it is nonsense, the program crashes. If someone chose it with care, the program goes where they want.
+Seven letters and the closing zero fit. Sixteen letters fill `name` and the saved pointer, and the closing zero already spills onto the first byte of the return address. A few more letters overwrite it in full. When `greet` ends, the processor jumps to whatever is written there. If it is nonsense, the program crashes. If someone chose it with care, the program goes where they want.
 
 This is a [[buffer overflow]]. (A real compiler may leave gaps between the parts.)
 :::

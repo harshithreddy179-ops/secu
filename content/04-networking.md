@@ -155,7 +155,7 @@ nmap -sn 192.168.56.102
 # the 1,000 most common ports
 nmap 192.168.56.102
 # what exactly is running on the open ones?
-nmap -sV -p 22,80 192.168.56.102
+nmap -sV -p 22,80,3306 192.168.56.102
 ```
 
 ```text Result

@@ -20,18 +20,18 @@
 @property --field2{syntax:"<color>";inherits:true;initial-value:#3d0519}
 @property --hi{syntax:"<color>";inherits:true;initial-value:#ff93ab}
 body,[data-m]{transition:--field .7s var(--go),--field2 .7s var(--go),--hi .5s var(--go)}
-[data-m="1"]{--field:#7a0f33;--field2:#3d0519;--hi:#ff93ab}
-[data-m="2"]{--field:#8a3a10;--field2:#451a05;--hi:#ffae7d}
-[data-m="3"]{--field:#075f45;--field2:#03301f;--hi:#5fe0b0}
-[data-m="4"]{--field:#1a41ad;--field2:#0b1c55;--hi:#93b8ff}
-[data-m="5"]{--field:#07596a;--field2:#032c36;--hi:#6fdcee}
-[data-m="6"]{--field:#9c1030;--field2:#4c0415;--hi:#ff929f}
-[data-m="7"]{--field:#865200;--field2:#412600;--hi:#ffc767}
-[data-m="8"]{--field:#5423a3;--field2:#290e55;--hi:#c8a8ff}
-[data-m="9"]{--field:#2a6127;--field2:#122e11;--hi:#a6e08f}
-[data-m="10"]{--field:#8e1267;--field2:#460631;--hi:#ff9ad8}
-[data-m="11"]{--field:#33309e;--field2:#17154d;--hi:#b2b1ff}
-[data-m="12"]{--field:#863247;--field2:#41141f;--hi:#ffb6c0}
+[data-m="1"],[data-m="13"],[data-m="25"]{--field:#7a0f33;--field2:#3d0519;--hi:#ff93ab}
+[data-m="2"],[data-m="14"],[data-m="26"]{--field:#8a3a10;--field2:#451a05;--hi:#ffae7d}
+[data-m="3"],[data-m="15"],[data-m="27"]{--field:#075f45;--field2:#03301f;--hi:#5fe0b0}
+[data-m="4"],[data-m="16"]{--field:#1a41ad;--field2:#0b1c55;--hi:#93b8ff}
+[data-m="5"],[data-m="17"]{--field:#07596a;--field2:#032c36;--hi:#6fdcee}
+[data-m="6"],[data-m="18"]{--field:#9c1030;--field2:#4c0415;--hi:#ff929f}
+[data-m="7"],[data-m="19"]{--field:#865200;--field2:#412600;--hi:#ffc767}
+[data-m="8"],[data-m="20"]{--field:#5423a3;--field2:#290e55;--hi:#c8a8ff}
+[data-m="9"],[data-m="21"]{--field:#2a6127;--field2:#122e11;--hi:#a6e08f}
+[data-m="10"],[data-m="22"]{--field:#8e1267;--field2:#460631;--hi:#ff9ad8}
+[data-m="11"],[data-m="23"]{--field:#33309e;--field2:#17154d;--hi:#b2b1ff}
+[data-m="12"],[data-m="24"]{--field:#863247;--field2:#41141f;--hi:#ffb6c0}
 
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:calc(var(--bar) + 16px);-webkit-text-size-adjust:100%}

@@ -4,7 +4,7 @@ Three different tools get mixed up all the time, and mixing them up causes real 
 | | Can you undo it? | What you need | Purpose |
 |---|---|---|---|
 | [[Encoding]] | Yes | Nothing | Fit data into a format |
-| [[hash|Hashing]] | No | It cannot be reversed | Fingerprint data |
+| [[hash\|Hashing]] | No | It cannot be reversed | Fingerprint data |
 | [[Encryption]] | Yes | The key | Keep data secret |
 
 ## Encoding

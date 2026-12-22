@@ -21,7 +21,9 @@ export function inline(src) {
   return t.replace(/\u0000(\d+)\u0000/g, (_, i) => keep[+i]);
 }
 
-const BOX = { worked: 'Worked example', fix: 'How to fix it', spot: 'How to spot it', try: 'Try this', warn: 'Careful', note: 'Note', law: 'Stay legal' };
+// [title, look]. The look is one of the box styles in the stylesheet.
+const LOOK = { before: 'note', incident: 'note', detect: 'spot', weak: 'warn', guided: 'try', hinted: 'try', blind: 'try', challenge: 'try', sources: 'note', local: 'try' };
+const BOX = { before: 'Before you start', incident: 'It really happened', detect: 'What the logs show', weak: 'How the defence gets weakened', guided: 'Lab, guided', hinted: 'Lab, with a hint', blind: 'Lab, blind', challenge: 'Open challenge', sources: 'Sources', local: 'On your own machine', worked: 'Worked example', fix: 'How to fix it', spot: 'How to spot it', try: 'Try this', warn: 'Careful', note: 'Note', law: 'Stay legal' };
 
 function list(lines, ordered) {
   const items = [];
@@ -53,7 +55,7 @@ export function render(src) {
       while (i < L.length && L[i].trim() !== ':::') buf.push(L[i++]);
       i++;
       const title = BOX[kind] + (m[2] ? `: ${m[2]}` : '');
-      out += `<section class="box ${kind}"><h3 id="${slug(title)}">${inline(title)}</h3>${render(buf.join('\n'))}</section>`;
+      out += `<section class="box ${LOOK[kind] || kind}"><h3 id="${slug(title)}">${inline(title)}</h3>${render(buf.join('\n'))}</section>`;
       continue;
     }
     if ((m = l.match(/^\{\{(\w+):([\w-]+)\}\}$/))) { out += `<div data-embed="${m[1]}" data-id="${m[2]}"></div>`; i++; continue; }

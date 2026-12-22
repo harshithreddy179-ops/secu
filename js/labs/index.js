@@ -26,6 +26,7 @@ const LOAD = {
 };
 export const lab = id => LABS.find(l => l.id === id);
 export const labDone = id => P.labSteps(id).length >= lab(id).steps;
+const LEVEL = { guided: 'Guided', hinted: 'With hints', blind: 'Blind' };
 const md = t => { const d = h('div', { class: 'prose' }); d.innerHTML = render(t); return d; };
 
 // Shared bits of lab furniture. data-act names are what the tests click and fill.
@@ -78,7 +79,7 @@ export async function labView(id) {
   function paintMeter() {
     clear(meter, pinRow(steps.length, solved, 'big'), h('ol', { class: 'stepper' }, steps.map((x, i) => h('li', {}, h('button', {
       type: 'button', class: (i === cur ? 'cur ' : '') + (solved(i) ? 'done' : ''), 'aria-current': i === cur ? 'step' : null, disabled: !solved(i) && i > firstOpen(), on: { click: () => go(i) },
-    }, x.repair ? 'Repair' : `Step ${i + 1}`, solved(i) ? icon('check') : null)))));
+    }, x.repair ? 'Repair' : x.level ? LEVEL[x.level] : `Step ${i + 1}`, solved(i) ? icon('check') : null)))));
   }
   function paintBrief() {
     const x = steps[cur]; hints = 0;
@@ -87,8 +88,8 @@ export async function labView(id) {
       const li = h('li', {}); li.innerHTML = inline(x.hints[hints++]); list.append(li);
       if (hints >= x.hints.length) more.remove(); else more.textContent = `Another hint (${x.hints.length - hints} left)`;
     } } }, 'Give me a hint');
-    clear(brief, h('p', { class: 'lab-step' + (x.repair ? ' rep' : '') }, x.repair ? 'Repair step' : `Step ${cur + 1} of ${steps.length}`), h('h2', { tabindex: -1 }, x.title), md(x.brief), list, h('div', { class: 'hint-row' }, more,
-      h('details', { class: 'sol' }, h('summary', {}, 'Show the solution'), md(x.solution))));
+    clear(brief, h('p', { class: 'lab-step' + (x.repair ? ' rep' : '') }, x.repair ? 'Repair step' : `Step ${cur + 1} of ${steps.length}` + (x.level ? `. ${LEVEL[x.level]}` : '')), h('h2', { tabindex: -1 }, x.title), md(x.brief), list, x.hints.length ? null : h('p', { class: 'dim' }, 'No hints on this one. It joins two topics, and working out which two is part of the task.'), h('div', { class: 'hint-row' }, x.hints.length ? more : null,
+      h('details', { class: 'sol' }, h('summary', {}, x.hints.length ? 'Show the solution' : 'Give up and show the solution'), md(x.solution))));
   }
   let inst;
   function go(i) {

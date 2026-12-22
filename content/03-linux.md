@@ -117,7 +117,7 @@ Some programs need more power than the person who starts them. `passwd` must cha
 A careful program with SUID is fine. A flexible one is a gift to an attacker, because anyone who runs it borrows root's power.
 
 :::worked One line too generous
-An admin wants the web team to restart one service, and writes this in the sudo rules:
+An admin wants the web team to edit one configuration file as root, and writes this in the sudo rules:
 
 ```text
 webteam ALL=(root) NOPASSWD: /usr/bin/vim /etc/nginx/nginx.conf

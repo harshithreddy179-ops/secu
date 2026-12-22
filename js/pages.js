@@ -1,6 +1,6 @@
 import { h, clear, icon, $, $$, say } from './dom.js';
 import { render } from './markdown.js';
-import { MODULES, order } from './course.js';
+import { MODULES, needsText, order } from './course.js';
 import { LABS, lab, labDone, answerForm } from './labs/index.js';
 import { bigKey, moduleDone, totals } from './key.js';
 import { pinRow } from './lock.js';
@@ -17,8 +17,8 @@ import { sparksAt } from './motion.js';
 export function learnView(nav) {
   const key = bigKey((m, click) => { key.mark(m.n); document.body.dataset.m = m.n; if (click) nav('m-' + m.n); });
   const t = totals();
-  return { root: h('div', { class: 'learn' }, h('header', { class: 'page-head field' }, h('div', { class: 'wrap' }, h('h1', {}, 'The course'), h('p', { class: 'lede' }, t.done ? `${t.done} of ${t.all} lessons done. Your key so far:` : `${t.all} lessons in 12 modules. Start at the top, or jump to what you need.`)), h('div', { class: 'key-scroll wrap', tabindex: 0, role: 'region', 'aria-label': 'Module key' }, key.svg)),
-    h('ol', { class: 'mods wrap' }, MODULES.map(m => h('li', { id: 'm-' + m.n, 'data-m': m.n, class: 'mod', tabindex: -1 }, h('div', { class: 'mod-n', 'aria-hidden': 'true' }, m.n), h('div', { class: 'mod-t' }, h('h2', {}, m.title), h('p', {}, m.blurb), pinRow(m.lessons.length, i => P.lessonDone(m.lessons[i].id)), h('span', { class: 'mod-c' }, `${m.lessons.filter(l => P.lessonDone(l.id)).length} of ${m.lessons.length} done`)),
+  return { root: h('div', { class: 'learn' }, h('header', { class: 'page-head field' }, h('div', { class: 'wrap' }, h('h1', {}, 'The course'), h('p', { class: 'lede' }, t.done ? `${t.done} of ${t.all} lessons done. Your key so far:` : `${t.all} lessons in ${MODULES.length} modules, from foundations to expert. Start at the top, or jump to what you need.`)), h('div', { class: 'key-scroll wrap', tabindex: 0, role: 'region', 'aria-label': 'Module key' }, key.svg)),
+    h('ol', { class: 'mods wrap' }, MODULES.map(m => h('li', { id: 'm-' + m.n, 'data-m': m.n, class: 'mod', tabindex: -1 }, h('div', { class: 'mod-n', 'aria-hidden': 'true' }, m.n), h('div', { class: 'mod-t' }, h('h2', {}, m.title), h('p', {}, m.blurb), h('p', { class: 'dim' }, `${m.level}. ${needsText(m)}`), pinRow(m.lessons.length, i => P.lessonDone(m.lessons[i].id)), h('span', { class: 'mod-c' }, `${m.lessons.filter(l => P.lessonDone(l.id)).length} of ${m.lessons.length} done`)),
       h('ol', { class: 'mod-l' }, m.lessons.map(l => { const lb = LABS.filter(x => x.lesson === l.id); return h('li', { class: P.lessonDone(l.id) ? 'done' : '' }, h('a', { href: '#l-' + l.id }, h('span', { class: 'tickbox', 'aria-hidden': 'true' }, icon('check')), h('span', {}, l.title), h('small', {}, `${l.mins} min`)), lb.map(x => h('a', { class: 'lablink', href: '#lab-' + x.id }, icon('flask'), `Lab: ${x.title}`))); })))))) };
 }
 
@@ -45,7 +45,7 @@ export function lessonView(l) {
         h('div', { class: 'l-end' }, doneBtn, next ? h('a', { class: 'next', href: '#l-' + next.id }, h('small', {}, next.module === m ? 'Next lesson' : `Next module: ${next.module.title}`), h('b', {}, next.title), icon('right')) : h('a', { class: 'next', href: '#progress' }, h('small', {}, 'That was the last lesson'), h('b', {}, 'See your key'), icon('right')), prev ? h('a', { class: 'prev', href: '#l-' + prev.id }, icon('left'), prev.title) : null)),
       heads.length > 1 ? h('nav', { class: 'toc', 'aria-label': 'On this page' }, h('p', {}, 'On this page'), h('ul', {}, heads.map(x => h('li', {}, h('button', { type: 'button', on: { click: () => { x.tabIndex = -1; x.scrollIntoView(); x.focus({ preventScroll: true }); } } }, x.textContent))))) : null)) };
 }
-export const labsView = () => ({ root: h('div', { class: 'labs tint' }, h('header', { class: 'page-head' }, h('div', { class: 'wrap' }, h('h1', {}, 'Labs'), h('p', { class: 'lede' }, `Twelve locked things. ${LABS.filter(l => labDone(l.id)).length} open so far. Each has hints when you are stuck, and the attack labs end with a repair.`))), h('div', { class: 'labboard' }, LABS.map(labCard)), h('div', { class: 'wrap after' }, h('a', { class: 'labcta', href: '#bounty' }, h('div', {}, h('span', {}, 'No hints'), h('b', {}, 'Chai Cart'), h('p', {}, 'Six bugs, one report form, and a host you must leave alone.')), icon('right')))) });
+export const labsView = () => ({ root: h('div', { class: 'labs tint' }, h('header', { class: 'page-head' }, h('div', { class: 'wrap' }, h('h1', {}, 'Labs'), h('p', { class: 'lede' }, `${LABS.length} labs, ${LABS.filter(l => labDone(l.id)).length} open so far. The later ones have three levels: guided, with hints, and blind. The attack labs end with a repair.`))), h('div', { class: 'labboard' }, LABS.map(labCard)), h('div', { class: 'wrap after' }, h('a', { class: 'labcta', href: '#bounty' }, h('div', {}, h('span', {}, 'No hints'), h('b', {}, 'Chai Cart'), h('p', {}, 'Six bugs, one report form, and a host you must leave alone.')), icon('right')))) });
 
 export function glossaryView() {
   const list = h('dl', { class: 'gloss' }), n = h('p', { class: 'dim', role: 'status' });
