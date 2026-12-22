@@ -1,0 +1,18 @@
+// One small drawing per lab. Classes a, b and c are what CSS moves on hover.
+import { s } from './dom.js';
+const r = (x, y, w, ht, c, o = {}) => s('rect', { x, y, width: w, height: ht, class: c, ...o }), p = (d, c) => s('path', { d, class: c });
+const G = {
+  terminal: () => [p('M20 34l16 14-16 14', 'ln'), r(44, 58, 28, 6, 'f a'), r(20, 76, 70, 5, 'd'), r(20, 88, 44, 5, 'd')],
+  subnet: () => Array.from({ length: 24 }, (_, i) => r(14 + (i % 8) * 16, 28 + (i / 8 | 0) * 24, 12, 18, i < 13 ? 'f' : 'o', { 'data-i': i })).concat(p('M94 44v32M14 0', 'red a')),
+  packets: () => [0, 1, 2, 3, 4].map(i => r(14, 24 + i * 16, 112, 10, i === 2 ? 'f a' : 'd')).concat(s('circle', { cx: 98, cy: 62, r: 20, class: 'ln b' }), p('M112 77l16 16', 'ln b')),
+  sqli: () => [s('ellipse', { cx: 70, cy: 30, rx: 40, ry: 12, class: 'ln' }), p('M30 30v54c0 7 18 12 40 12s40-5 40-12V30M30 57c0 7 18 12 40 12s40-5 40-12', 'ln'), s('text', { x: 62, y: 66, class: 'q a' }, "'")],
+  xss: () => [p('M46 34L20 60l26 26M94 34l26 26-26 26', 'ln'), p('M80 26L60 94', 'red a')],
+  request: () => [r(14, 26, 78, 26, 'ln'), p('M92 39h28m-9-8l9 8-9 8', 'red a'), r(48, 66, 78, 26, 'f'), p('M48 79H20m9-8l-9 8 9 8', 'ln b')],
+  crypto: () => Array.from({ length: 35 }, (_, i) => { const x = i % 7, y = i / 7 | 0, on = [2, 3, 4, 8, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34].includes(i); return r(22 + x * 14, 24 + y * 14, 12, 12, on ? 'f' : 'd', { 'data-i': i % 5 }); }),
+  passwords: () => [0, 1, 2, 3].map(i => s('circle', { cx: 28 + i * 28, cy: 42, r: 8, class: 'f' })).concat(r(14, 70, 112, 8, 'd'), r(14, 70, 34, 8, 'red-f a'), r(14, 84, 112, 8, 'd')),
+  stack: () => [r(38, 20, 64, 16, 'ln'), r(38, 40, 64, 16, 'ln'), r(38, 60, 64, 16, 'f a'), r(38, 80, 64, 16, 'f'), p('M118 92V28m-7 9l7-9 7 9', 'red b')],
+  reverse: () => [s('circle', { cx: 70, cy: 60, r: 18, class: 'ln' }), s('circle', { cx: 70, cy: 60, r: 6, class: 'f' }), p('M70 22v14M70 84v14M32 60h14M94 60h14M43 33l10 10M87 77l10 10M97 33L87 43M53 77L43 87', 'ln a')],
+  logs: () => [0, 1, 2, 3, 4, 5].map(i => r(14, 22 + i * 13, [90, 70, 104, 60, 96, 80][i], 6, i === 3 ? 'red-f a' : 'd')).concat(p('M84 61l8 0m-4-4l4 4-4 4', 'red')),
+  spot: () => [0, 1, 2, 3, 4].map(i => r(26, 24 + i * 16, [60, 84, 72, 90, 44][i], 7, 'd')).concat(r(14, 51, 112, 17, 'ln a'), p('M14 59h6', 'red')),
+};
+export const glyph = id => s('svg', { class: 'glyph g-' + id, viewBox: '0 0 140 118', 'aria-hidden': 'true' }, G[id]());
