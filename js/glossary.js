@@ -161,4 +161,7 @@ export const TERMS = {
   'stride': "A checklist of threat types to apply at each trust boundary: Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege.",
   'attack tree': "A goal broken into the paths that reach it, and those into sub-steps, so you can see the cheapest route an attacker would take.",
   'zero trust': "An architecture that trusts no request by its network location. Every request proves its identity and is authorised for its specific action, wherever it comes from.",
+  'jndi': "A Java directory interface whose lookups could fetch and load a remote object. The feature Log4Shell abused: a ${jndi:...} in a logged string made Log4j run remote code.",
+  'wormable': "A vulnerability an attacker can use to spread automatically from machine to machine, with no human action. EternalBlue was wormable, which is why WannaCry spread worldwide in hours.",
+  'supply chain attack': "Compromising software through something it trusts, a dependency, a build pipeline, or a maintainer, rather than attacking it directly. The xz backdoor and SolarWinds are examples.",
 };

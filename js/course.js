@@ -26,6 +26,7 @@ export const MODULES = [
   { n: 23, file: '23-kernel-browser', title: 'Kernel and browser exploitation', level: 'Expert', needs: [15], blurb: 'The two hardest targets, the mitigation stack, and why real exploits are chains. Described, not simulated.' },
   { n: 24, file: '24-ai-security', title: 'Security of AI systems', level: 'Expert', needs: [9], blurb: 'Prompt injection direct and indirect, agents and the lethal trifecta, safe output handling and the model supply chain.' },
   { n: 25, file: '25-architecture', title: 'Secure architecture and zero trust', level: 'Expert', needs: [9], blurb: 'Threat modelling with STRIDE, zero trust, and the design principles that make a system safe by default.' },
+  { n: 26, file: '26-cve', title: 'CVE case studies', level: 'Expert', needs: [13], blurb: 'Log4Shell, Heartbleed, EternalBlue and the xz backdoor: four landmark bugs and the trust each one broke.' },
 ];
 export const CORE = MODULES.slice(0, 12);
 export const needsText = m => m.needs.length ? `Do module${m.needs.length > 1 ? 's' : ''} ${m.needs.join(', ').replace(/, (\d+)$/, ' and $1')} first.` : 'No knowledge needed.';
