@@ -146,4 +146,11 @@ export const TERMS = {
   'taint tracking': "Following untrusted data from where it enters a program (a source) to where it is used dangerously (a sink). Tainted data reaching a sink unsanitised is a bug.",
   'zero-day': "A vulnerability the defender does not yet know about, for which no patch exists.",
   'n-day': "A vulnerability that is known and patched but still live on every system that has not applied the update. The patch itself reveals the bug.",
+  'ring 0': "The most privileged CPU mode, where the kernel runs. Code there can read and write all memory and control the hardware; ordinary programs run in ring 3.",
+  'kaslr': "Kernel Address Space Layout Randomisation: the kernel loads at a random base each boot, so an attacker cannot hard-code kernel addresses. Any leak of a kernel address defeats it.",
+  'jit': "A just-in-time compiler that turns hot code (such as JavaScript) into native machine code for speed. In a browser it is a large and intricate attack surface.",
+  'type confusion': "A bug where code treats a value as one type while it is actually another, reading or writing memory it should not. The classic browser-engine bug.",
+  'site isolation': "Putting each website in its own browser process, so a page that compromises its renderer still cannot read another site's data from memory.",
+  'info leak': "A bug that reveals a memory address or secret value. On its own it looks minor, but it is what defeats ASLR and so forms half of most modern exploit chains.",
+  'exploit chain': "Several bugs welded together because one is not enough: typically an info leak to beat randomisation, a read/write primitive for control, and a sandbox escape to do real harm.",
 };

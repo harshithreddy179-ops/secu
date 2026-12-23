@@ -23,6 +23,7 @@ export const MODULES = [
   { n: 20, file: '20-blue-team', title: 'Blue team: detect and respond', level: 'Expert', needs: [9], blurb: 'Logs and SIEM, Sigma detections, threat hunting with ATT&CK, forensics and incident response.' },
   { n: 21, file: '21-malware', title: 'Malware analysis', level: 'Expert', needs: [16], blurb: 'Static triage, dynamic analysis in a sandbox, and defeating obfuscation and packing. Harmless samples only.' },
   { n: 22, file: '22-fuzzing', title: 'Finding bugs at scale', level: 'Expert', needs: [15], blurb: 'Fuzzing with sanitizers, static analysis with Semgrep and CodeQL, and patch diffing the n-day.' },
+  { n: 23, file: '23-kernel-browser', title: 'Kernel and browser exploitation', level: 'Expert', needs: [15], blurb: 'The two hardest targets, the mitigation stack, and why real exploits are chains. Described, not simulated.' },
 ];
 export const CORE = MODULES.slice(0, 12);
 export const needsText = m => m.needs.length ? `Do module${m.needs.length > 1 ? 's' : ''} ${m.needs.join(', ').replace(/, (\d+)$/, ' and $1')} first.` : 'No knowledge needed.';
