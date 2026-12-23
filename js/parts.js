@@ -14,6 +14,7 @@ export const LEVELS = [
   ['Foundations', 'For people who can program a little and have never done any security.'],
   ['Intermediate', 'How things break, how to repair them, and how to report what you find.'],
   ['Advanced', 'Attacks you will meet in real work. Each one is run on our own toy targets, with the output shown, and then repaired.'],
+  ['Expert', 'The defender\'s seat and the hardest specialisms: detection and response, malware, fuzzing, exploitation research, AI security, and the landmark CVEs.'],
 ];
 const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 export const hours = mins => { const x = Math.round(mins / 60); return x < 1 ? 'under an hour' : `about ${plural(x, 'hour')}`; };

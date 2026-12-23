@@ -129,4 +129,13 @@ export const TERMS = {
   'capabilities': "Fine-grained slices of root's power on Linux. A container keeps a small safe set; CAP_SYS_ADMIN, granted by --privileged, allows mounting and escape.",
   'kubernetes': "A system for running containers across many machines, with role-based access control (RBAC) deciding who may do what in the cluster.",
   'xss': "Cross-site scripting. Getting your own script to run in someone else's view of a site.",
+  'dwell time': "The time between an attacker breaking in and being detected. Shrinking it is a central goal of defence.",
+  'sigma': "A vendor-neutral YAML format for detection rules. A converter turns one Sigma rule into each SIEM's own query language.",
+  'alert fatigue': "When so many alerts fire, many of them false, that people stop reading them and miss the real one.",
+  'ioc': "Indicator of compromise: a changeable artifact of an attack, such as a file hash, IP address or domain.",
+  'ttp': "Tactics, techniques and procedures: how an attacker works. Durable, because it is slow and costly for them to change.",
+  'mitre att&ck': "A free, curated catalogue of real attacker techniques, each with an ID and grouped by tactic. A shared language for red and blue teams.",
+  'threat hunting': "Assuming something got past your rules, forming a hypothesis about how, and actively searching for it.",
+  'yara': "A rule language that matches files by their contents, used to turn one malware sample into a detector for the whole family.",
+  'chain of custody': "A record of who handled each piece of evidence and when, with hashes, so it stays trustworthy later.",
 };

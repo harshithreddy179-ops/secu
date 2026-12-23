@@ -61,8 +61,8 @@ export function glossaryView() {
   return { root: h('div', { class: 'glossary' }, pageHead('Glossary', 'Every special word in the course, in a plain sentence or two. In lessons, tap an underlined word to see it in place.', h('label', { class: 'findbox' }, icon('search'), inp)), h('div', { class: 'band' }, n, list)) };
 }
 const UP = new Set('aes api aslr cia cidr cors csp csrf ctf cve cvss cwe dns http https idor jwt mfa nat nx owasp rsa siem sql ssh ssrf suid tcp tls udp xor xss'.split(' '));
-UP.add('iam'); const caps = k => { const t = k.split(' ').map(w => UP.has(w) ? w.toUpperCase() : w).join(' '); return t[0].toUpperCase() + t.slice(1); };
-export const pretty = k => k === 'owasp top 10' ? 'OWASP Top 10' : ({ argon2id: 'Argon2id', kerberos: 'Kerberos', docker: 'Docker', 'active directory': 'Active Directory' })[k] || caps(k);
+'ioc ttp yara edr soar rce imds rbac spn kdc waf cdn'.split(' ').forEach(x => UP.add(x)); UP.add('iam'); const caps = k => { const t = k.split(' ').map(w => UP.has(w) ? w.toUpperCase() : w).join(' '); return t[0].toUpperCase() + t.slice(1); };
+export const pretty = k => k === 'owasp top 10' ? 'OWASP Top 10' : ({ argon2id: 'Argon2id', kerberos: 'Kerberos', docker: 'Docker', 'active directory': 'Active Directory', 'mitre att&ck': 'MITRE ATT&CK', sigma: 'Sigma', yara: 'YARA' })[k] || caps(k);
 
 function coder() {
   const a = h('textarea', { rows: 3, class: 'mono', 'aria-label': 'Input', spellcheck: 'false' }), out = h('pre', { class: 'res', tabindex: 0 }, ''); a.value = 'admin:letmein';

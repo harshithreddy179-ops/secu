@@ -20,6 +20,7 @@ export const MODULES = [
   { n: 17, file: '17-active-directory', title: 'Active Directory attacks', level: 'Advanced', needs: [6, 7], blurb: 'Kerberos, Kerberoasting, delegation and domain-takeover paths.' },
   { n: 18, file: '18-cloud', title: 'Cloud and containers', level: 'Advanced', needs: [13], blurb: 'IAM and the metadata service, container escape, Kubernetes RBAC and the CI/CD supply chain.' },
   { n: 19, file: '19-crypto-attacks', title: 'Attacking cryptography', level: 'Advanced', needs: [7], blurb: 'Padding oracles, nonce reuse, length extension, weak RSA and timing side channels.' },
+  { n: 20, file: '20-blue-team', title: 'Blue team: detect and respond', level: 'Expert', needs: [9], blurb: 'Logs and SIEM, Sigma detections, threat hunting with ATT&CK, forensics and incident response.' },
 ];
 export const CORE = MODULES.slice(0, 12);
 export const needsText = m => m.needs.length ? `Do module${m.needs.length > 1 ? 's' : ''} ${m.needs.join(', ').replace(/, (\d+)$/, ' and $1')} first.` : 'No knowledge needed.';
