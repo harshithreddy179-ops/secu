@@ -29,11 +29,12 @@ export const LABS = [
   { id: 'prompt', title: 'Inject the assistant', steps: 6, mins: 40, lesson: 'ai-prompt', line: 'Leak a secret by injection, chain it through a tool, and defend the AI app.' },
   { id: 'design', title: 'Review the design', steps: 6, mins: 40, lesson: 'arch-threat', line: 'Find the trust boundary, name the threat, and redesign for least privilege and zero trust.' },
   { id: 'log4shell', title: 'The landmark bugs', steps: 6, mins: 40, lesson: 'cve-log4shell', line: 'Poison a log line, see the Heartbleed over-read, and find the trust each landmark CVE broke.' },
+  { id: 'capstone', title: 'The capstone chain', steps: 6, mins: 45, lesson: 'cap-capstone', line: 'One chain across web, cloud, detection and reporting, then close every link.' },
 ];
 const LOAD = {
   terminal: () => import('./terminal.js'), subnet: () => import('./subnet.js'), packets: () => import('./packets.js'), sqli: () => import('./sqli.js'),
   xss: () => import('./xss.js'), request: () => import('./request.js'), crypto: () => import('./crypto.js'), passwords: () => import('./passwords.js'),
-  stack: () => import('./stack.js'), reverse: () => import('./reverse.js'), logs: () => import('./logs.js'), spot: () => import('./spot.js'), 'web-server': () => import('./web-server.js'), binary: () => import('./binary.js'), 'web-state': () => import('./web-state.js'), 'crypto-attacks': () => import('./crypto-attacks.js'), 'ad': () => import('./ad.js'), 'cloud': () => import('./cloud.js'), siem: () => import('./siem.js'), triage: () => import('./triage.js'), fuzzing: () => import('./fuzzing.js'), prompt: () => import('./prompt.js'), design: () => import('./design.js'), log4shell: () => import('./log4shell.js'),
+  stack: () => import('./stack.js'), reverse: () => import('./reverse.js'), logs: () => import('./logs.js'), spot: () => import('./spot.js'), 'web-server': () => import('./web-server.js'), binary: () => import('./binary.js'), 'web-state': () => import('./web-state.js'), 'crypto-attacks': () => import('./crypto-attacks.js'), 'ad': () => import('./ad.js'), 'cloud': () => import('./cloud.js'), siem: () => import('./siem.js'), triage: () => import('./triage.js'), fuzzing: () => import('./fuzzing.js'), prompt: () => import('./prompt.js'), design: () => import('./design.js'), log4shell: () => import('./log4shell.js'), capstone: () => import('./capstone.js'),
 };
 export const lab = id => LABS.find(l => l.id === id);
 export const labDone = id => P.labSteps(id).length >= lab(id).steps;

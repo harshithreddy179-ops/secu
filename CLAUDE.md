@@ -63,7 +63,15 @@ The owner asked to turn the course from beginner-only into a serious zero-to-adv
   - 17 Active Directory — Kerberos, Kerberoasting/AS-REP, delegation and domain-takeover paths
   - 18 Cloud and containers — IAM + metadata service, container escape, Kubernetes RBAC, CI/CD supply chain
   - 19 Attacking cryptography — padding oracle, nonce reuse, length extension, weak RSA, timing
-- [ ] B. Expert band, modules 20–27: blue team (SIEM/Sigma/YARA/hunting/forensics/IR/ATT&CK), malware analysis (harmless samples), fuzzing + CodeQL/Semgrep + patch diffing, kernel and browser, AI security, secure architecture and zero trust, CVE case studies (Log4Shell, Heartbleed, EternalBlue, xz), capstones + expanded bug-bounty track.
+- [x] B. Expert band, modules 20–27, all to the full standard with real captured output (a real Sigma-to-query conversion and log hunt, YARA matches, a strace, an AddressSanitizer crash from a mutation fuzzer, a real Semgrep finding, a patch diff, ASLR randomisation, a code-running pickle load, fail-open vs fail-closed, and faithful Log4Shell and Heartbleed toy demos) and seven new browser labs (siem, triage, fuzzing, prompt, design, log4shell, capstone):
+  - 20 Blue team — logs/SIEM/Sigma, hunting with ATT&CK, forensics, incident response
+  - 21 Malware analysis — static triage, dynamic analysis, obfuscation/packing (harmless samples)
+  - 22 Finding bugs at scale — fuzzing with sanitizers, Semgrep/CodeQL, patch diffing/n-day
+  - 23 Kernel and browser exploitation — described/not-simulated, with local pointers and safe demos
+  - 24 Security of AI systems — prompt injection, the lethal trifecta, output handling and model supply chain
+  - 25 Secure architecture and zero trust — threat modelling/STRIDE, zero trust, secure-design principles
+  - 26 CVE case studies — Log4Shell, Heartbleed, EternalBlue, the xz backdoor
+  - 27 Capstones and the bounty track — a full methodology, capstone chains, the bug-bounty track, next steps
 - [ ] C. Full test pass (the December 2026 redesign fixed the earlier failures: visible focus on the key and the lock, scroll restoration on Back, and the flaky reveal-under-load went away with the reveals themselves; the whole suite now passes), reviewer pass on technical claims, then launch.
 
 New routes added by the advanced band: `#m-13`…`#m-19`, the lessons under them, and labs `#lab-web-server`, `#lab-web-state`, `#lab-binary`, `#lab-ad`, `#lab-cloud`, `#lab-crypto-attacks` (plus the existing `reverse`/`stack`). Local labs live in `range/`.

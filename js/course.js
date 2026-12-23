@@ -27,6 +27,7 @@ export const MODULES = [
   { n: 24, file: '24-ai-security', title: 'Security of AI systems', level: 'Expert', needs: [9], blurb: 'Prompt injection direct and indirect, agents and the lethal trifecta, safe output handling and the model supply chain.' },
   { n: 25, file: '25-architecture', title: 'Secure architecture and zero trust', level: 'Expert', needs: [9], blurb: 'Threat modelling with STRIDE, zero trust, and the design principles that make a system safe by default.' },
   { n: 26, file: '26-cve', title: 'CVE case studies', level: 'Expert', needs: [13], blurb: 'Log4Shell, Heartbleed, EternalBlue and the xz backdoor: four landmark bugs and the trust each one broke.' },
+  { n: 27, file: '27-capstone', title: 'Capstones and the bounty track', level: 'Expert', needs: [10], blurb: 'A full methodology, capstone chains that combine the whole course, the bug-bounty track, and where to go next.' },
 ];
 export const CORE = MODULES.slice(0, 12);
 export const needsText = m => m.needs.length ? `Do module${m.needs.length > 1 ? 's' : ''} ${m.needs.join(', ').replace(/, (\d+)$/, ' and $1')} first.` : 'No knowledge needed.';

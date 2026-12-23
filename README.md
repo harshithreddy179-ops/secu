@@ -1,6 +1,6 @@
 # Shearline
 
-A free course in cybersecurity that runs entirely in the browser: 83 short lessons, 18 labs and a mock bug bounty, from first steps to advanced attacks and the repairs that stop them.
+A free course in cybersecurity that runs entirely in the browser: 110 short lessons, 25 labs and a mock bug bounty, from first steps through advanced attacks to the expert specialisms (blue team, malware, fuzzing, AI security, the landmark CVEs) and the repairs that stop them.
 
 There is no backend, no account and no tracking. Progress stays in the reader's browser and can be exported as text.
 
