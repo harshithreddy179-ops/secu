@@ -138,4 +138,7 @@ export const TERMS = {
   'threat hunting': "Assuming something got past your rules, forming a hypothesis about how, and actively searching for it.",
   'yara': "A rule language that matches files by their contents, used to turn one malware sample into a detector for the whole family.",
   'chain of custody': "A record of who handled each piece of evidence and when, with hashes, so it stays trustworthy later.",
+  'sandbox': "An isolated, snapshotted machine with a faked network, used to run malware on purpose and watch what it does without letting it reach real systems.",
+  'packing': "Compressing or encrypting a whole program behind a small stub that unpacks it in memory at runtime, to hide its strings and imports from static analysis.",
+  'entropy': "A measure of randomness, in bits per byte. Plain code sits well below 8; data near 8 is compressed or encrypted, a strong hint of packing.",
 };
