@@ -157,4 +157,8 @@ export const TERMS = {
   'indirect prompt injection': "Hostile instructions hidden in content a model reads on someone's behalf (a web page, email or document), rather than typed by the user.",
   'agent': "An LLM wired to tools (read files, browse, send email, run code) that it chooses to call in a loop. Tools turn a prompt injection from words into actions.",
   'lethal trifecta': "The dangerous combination for an AI agent: access to private data, exposure to untrusted content, and the ability to communicate out. Any one or two is usually safe; all three allows data theft.",
+  'threat modelling': "Looking at a design before you build it and asking, systematically, what can go wrong and what you will do about it.",
+  'stride': "A checklist of threat types to apply at each trust boundary: Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege.",
+  'attack tree': "A goal broken into the paths that reach it, and those into sub-steps, so you can see the cheapest route an attacker would take.",
+  'zero trust': "An architecture that trusts no request by its network location. Every request proves its identity and is authorised for its specific action, wherever it comes from.",
 };
