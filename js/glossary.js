@@ -153,4 +153,8 @@ export const TERMS = {
   'site isolation': "Putting each website in its own browser process, so a page that compromises its renderer still cannot read another site's data from memory.",
   'info leak': "A bug that reveals a memory address or secret value. On its own it looks minor, but it is what defeats ASLR and so forms half of most modern exploit chains.",
   'exploit chain': "Several bugs welded together because one is not enough: typically an info leak to beat randomisation, a read/write primitive for control, and a sandbox escape to do real harm.",
+  'llm': "A large language model: a system that predicts text. It has no boundary between instructions and data, which is why prompt injection is possible.",
+  'indirect prompt injection': "Hostile instructions hidden in content a model reads on someone's behalf (a web page, email or document), rather than typed by the user.",
+  'agent': "An LLM wired to tools (read files, browse, send email, run code) that it chooses to call in a loop. Tools turn a prompt injection from words into actions.",
+  'lethal trifecta': "The dangerous combination for an AI agent: access to private data, exposure to untrusted content, and the ability to communicate out. Any one or two is usually safe; all three allows data theft.",
 };

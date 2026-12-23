@@ -22,6 +22,7 @@ const G = {
   'siem': () => [r(16, 20, 108, 8, 'd'), r(16, 34, 108, 8, 'd'), r(16, 48, 72, 8, 'f a'), p('M18 66h104l-38 26v18h-28v-18z', 'ln'), s('circle', { cx: 70, cy: 86, r: 6, class: 'red-f b' })],
   'triage': () => [r(20, 18, 62, 84, 'ln'), r(30, 32, 42, 6, 'd'), r(30, 46, 42, 6, 'f a'), r(30, 60, 28, 6, 'd'), s('circle', { cx: 92, cy: 82, r: 18, class: 'ln b' }), p('M105 95l16 16', 'ln b')],
   'fuzzing': () => Array.from({ length: 12 }, (_, i) => r(14 + (i % 6) * 18, 26 + (i / 6 | 0) * 20, 12, 12, [2, 5, 7].includes(i) ? 'f a' : 'd')).concat(r(14, 74, 112, 12, 'red-f b'), p('M30 90h80', 'ln')),
+  'prompt': () => [p('M20 22h100v54H72l-16 16v-16H20z', 'ln'), r(32, 38, 64, 6, 'd'), r(32, 52, 44, 6, 'f a'), s('circle', { cx: 104, cy: 30, r: 9, class: 'red-f b' })],
   spot: () => [0, 1, 2, 3, 4].map(i => r(26, 24 + i * 16, [60, 84, 72, 90, 44][i], 7, 'd')).concat(r(14, 51, 112, 17, 'ln a'), p('M14 59h6', 'red')),
 };
 export const glyph = id => s('svg', { class: 'glyph g-' + id, viewBox: '0 0 140 118', 'aria-hidden': 'true' }, G[id]());

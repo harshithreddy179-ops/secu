@@ -26,11 +26,12 @@ export const LABS = [
   { id: 'siem', title: 'Hunt and respond', steps: 6, mins: 40, lesson: 'blue-siem', line: 'Hunt a brute force in the logs, write the detection, and run the response.' },
   { id: 'triage', title: 'Triage a sample', steps: 6, mins: 40, lesson: 'mal-static', line: 'Read a sample\'s capability, decode its hidden C2, detonate it safely, and handle it.' },
   { id: 'fuzzing', title: 'Find the bug first', steps: 6, mins: 40, lesson: 'fuzz-fuzzing', line: 'Fuzz a parser to a crash, read the sanitizer report, fix a SAST finding, and diff the patch.' },
+  { id: 'prompt', title: 'Inject the assistant', steps: 6, mins: 40, lesson: 'ai-prompt', line: 'Leak a secret by injection, chain it through a tool, and defend the AI app.' },
 ];
 const LOAD = {
   terminal: () => import('./terminal.js'), subnet: () => import('./subnet.js'), packets: () => import('./packets.js'), sqli: () => import('./sqli.js'),
   xss: () => import('./xss.js'), request: () => import('./request.js'), crypto: () => import('./crypto.js'), passwords: () => import('./passwords.js'),
-  stack: () => import('./stack.js'), reverse: () => import('./reverse.js'), logs: () => import('./logs.js'), spot: () => import('./spot.js'), 'web-server': () => import('./web-server.js'), binary: () => import('./binary.js'), 'web-state': () => import('./web-state.js'), 'crypto-attacks': () => import('./crypto-attacks.js'), 'ad': () => import('./ad.js'), 'cloud': () => import('./cloud.js'), siem: () => import('./siem.js'), triage: () => import('./triage.js'), fuzzing: () => import('./fuzzing.js'),
+  stack: () => import('./stack.js'), reverse: () => import('./reverse.js'), logs: () => import('./logs.js'), spot: () => import('./spot.js'), 'web-server': () => import('./web-server.js'), binary: () => import('./binary.js'), 'web-state': () => import('./web-state.js'), 'crypto-attacks': () => import('./crypto-attacks.js'), 'ad': () => import('./ad.js'), 'cloud': () => import('./cloud.js'), siem: () => import('./siem.js'), triage: () => import('./triage.js'), fuzzing: () => import('./fuzzing.js'), prompt: () => import('./prompt.js'),
 };
 export const lab = id => LABS.find(l => l.id === id);
 export const labDone = id => P.labSteps(id).length >= lab(id).steps;
