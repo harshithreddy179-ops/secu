@@ -141,4 +141,9 @@ export const TERMS = {
   'sandbox': "An isolated, snapshotted machine with a faked network, used to run malware on purpose and watch what it does without letting it reach real systems.",
   'packing': "Compressing or encrypting a whole program behind a small stub that unpacks it in memory at runtime, to hide its strings and imports from static analysis.",
   'entropy': "A measure of randomness, in bits per byte. Plain code sits well below 8; data near 8 is compressed or encrypted, a strong hint of packing.",
+  'fuzzing': "Feeding a program huge amounts of malformed or mutated input and watching for crashes, to find the bugs no hand-written test would cover.",
+  'sanitizer': "A compiler option (like AddressSanitizer) that instruments a program so an out-of-bounds or use-after-free access stops at once and is reported with its exact location.",
+  'taint tracking': "Following untrusted data from where it enters a program (a source) to where it is used dangerously (a sink). Tainted data reaching a sink unsanitised is a bug.",
+  'zero-day': "A vulnerability the defender does not yet know about, for which no patch exists.",
+  'n-day': "A vulnerability that is known and patched but still live on every system that has not applied the update. The patch itself reveals the bug.",
 };
